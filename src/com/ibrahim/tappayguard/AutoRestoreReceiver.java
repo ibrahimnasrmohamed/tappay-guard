@@ -11,11 +11,13 @@ public class AutoRestoreReceiver extends BroadcastReceiver {
         if (!PayModeController.isPayModeActive(context)) {
             return;
         }
-        PayModeController.appendLog(context, "انتهى مؤقّت الرجوع التلقائي — جاري استرجاع الإعدادات");
+        PayModeController.appendLog(context, Lang.t(context,
+                "انتهى مؤقّت الرجوع التلقائي — جاري استرجاع الإعدادات",
+                "Auto-restore timer ended — restoring settings"));
         PayModeController.ToggleResult res = PayModeController.exitPayMode(context);
         try {
             Toast.makeText(context.getApplicationContext(),
-                    "انتهى المؤقّت — " + res.message, Toast.LENGTH_LONG).show();
+                    Lang.t(context, "انتهى المؤقّت — ", "Timer finished — ") + res.message, Toast.LENGTH_LONG).show();
         } catch (Throwable ignored) {
         }
     }

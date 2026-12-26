@@ -42,8 +42,12 @@ public class PayModeWidgetProvider extends AppWidgetProvider {
                     payMode ? R.drawable.bg_widget_pay : R.drawable.bg_widget_normal
             );
             views.setTextViewText(R.id.widget_title, "Tap Pay");
-            views.setTextViewText(R.id.widget_status, payMode ? "وضع الدفع ✓" : "الوضع العادي");
-            views.setTextViewText(R.id.widget_sub, payMode ? "دوس للرجوع" : "دوس للقفل");
+            views.setTextViewText(R.id.widget_status, payMode
+                    ? Lang.t(context, "وضع الدفع ✓", "Pay Mode ✓")
+                    : Lang.t(context, "الوضع العادي", "Normal"));
+            views.setTextViewText(R.id.widget_sub, payMode
+                    ? Lang.t(context, "دوس للرجوع", "Tap to restore")
+                    : Lang.t(context, "دوس للقفل", "Tap to lock"));
 
             Intent clickIntent = new Intent(context, ToggleTrampolineActivity.class);
             clickIntent.setAction(PayModeController.ACTION_TOGGLE);

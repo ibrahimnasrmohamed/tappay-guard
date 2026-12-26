@@ -151,14 +151,20 @@ public class BatteryHealthHelper {
         boolean needShizuku = sysBlocked && !usedShizuku;
         String msg;
         if (ok >= total) {
-            msg = "تم تفعيل صحة البطارية والشحن المتقدم بالكامل ✓ (" + targetHealth + "%)";
+            msg = Lang.t(ctx,
+                    "تم تفعيل صحة البطارية والشحن المتقدم بالكامل ✓ (" + targetHealth + "%)",
+                    "Battery Health & Smart Charging enabled ✓ (" + targetHealth + "%)");
         } else if (ok >= 5 && needShizuku) {
-            msg = "تم تفعيل المفاتيح الأساسية (" + ok + "/" + total + ") — لو مفاتيح System ما ظهرتش، شغّل Shizuku ثواني ودوس تاني.";
+            msg = Lang.t(ctx,
+                    "تم تفعيل المفاتيح الأساسية (" + ok + "/" + total + ") — لو مفاتيح System ما ظهرتش، أعد التفعيل اللاسلكي.",
+                    "Core keys enabled (" + ok + "/" + total + ") — run wireless activation for OEM System keys.");
         } else {
-            msg = "تم تفعيل " + ok + " من " + total + " إعدادات.";
+            msg = Lang.t(ctx,
+                    "تم تفعيل " + ok + " من " + total + " إعدادات.",
+                    "Enabled " + ok + " of " + total + " settings.");
         }
-        PayModeController.appendLog(ctx, "صحة البطارية: " + ok + "/" + total
-                + (usedShizuku ? " (عبر Shizuku)" : "") + " • القيمة=" + targetHealth + "%");
+        PayModeController.appendLog(ctx, Lang.t(ctx, "صحة البطارية: ", "Battery Health: ") + ok + "/" + total
+                + " • " + targetHealth + "%");
         return new ApplyResult(ok, total, usedShizuku, needShizuku, msg);
     }
 

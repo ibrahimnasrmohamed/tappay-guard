@@ -348,10 +348,10 @@ public class PayModeController {
         }
 
         List<String> failed = new ArrayList<>();
-        if (stillDev) failed.add("وضع المطور");
-        if (stillAdb) failed.add("تصحيح USB");
-        if (stillWifi) failed.add("التصحيح اللاسلكي");
-        if (stillAcc) failed.add("إمكانية الوصول (" + summarizeServices(finalAccRaw) + ")");
+        if (stillDev) failed.add(Lang.t(ctx, "وضع المطور", "Developer Options"));
+        if (stillAdb) failed.add(Lang.t(ctx, "تصحيح USB", "USB Debugging"));
+        if (stillWifi) failed.add(Lang.t(ctx, "التصحيح اللاسلكي", "Wireless Debugging"));
+        if (stillAcc) failed.add(Lang.t(ctx, "إمكانية الوصول", "Accessibility") + " (" + summarizeServices(finalAccRaw) + ")");
 
         sp.edit().putBoolean(KEY_PAY_MODE_ACTIVE, true).apply();
 
@@ -372,17 +372,21 @@ public class PayModeController {
                 isDevOptionsOn(ctx) ? 1 : 0, isAdbOn(ctx) ? 1 : 0, isAdbWifiOn(ctx) ? 1 : 0,
                 isAccessibilityMasterOn(ctx) ? 1 : 0, countServices(finalAccRaw));
 
-        String nfcNote = (isNfcSupported(ctx) && !isNfcEnabled(ctx)) ? " (تنبيه: NFC مقفول!)" : "";
-        String timerNote = mins > 0 ? (" • رجوع بعد " + mins + " د") : "";
-        String actionTag = enforceOnly ? "إعادة قفل" : "قفل";
+        String nfcNote = (isNfcSupported(ctx) && !isNfcEnabled(ctx))
+                ? Lang.t(ctx, " (تنبيه: NFC مقفول!)", " (Note: NFC is OFF!)") : "";
+        String timerNote = mins > 0
+                ? Lang.t(ctx, " • رجوع بعد " + mins + " د", " • Auto-restore in " + mins + "m") : "";
+        String actionTag = enforceOnly ? Lang.t(ctx, "إعادة قفل", "Re-lock") : Lang.t(ctx, "قفل", "Lock");
 
         if (failed.isEmpty()) {
-            appendLog(ctx, actionTag + " ✓ (" + attempts + "x) | قبل: " + beforeSummary + " ← بعد: " + afterSummary + timerNote);
-            return new ToggleResult(true, true, "وضع الدفع شغال ✓" + timerNote + nfcNote, false);
+            appendLog(ctx, actionTag + " ✓ (" + attempts + "x) | " + beforeSummary + " -> " + afterSummary + timerNote);
+            return new ToggleResult(true, true,
+                    Lang.t(ctx, "وضع الدفع شغال ✓", "Pay Mode active ✓") + timerNote + nfcNote, false);
         } else {
-            appendLog(ctx, actionTag + " ⚠ (" + attempts + "x) عالق: " + String.join("، ", failed)
-                    + " | قبل: " + beforeSummary + " ← بعد: " + afterSummary);
-            return new ToggleResult(true, true, "تنبيه: لسه شغال: " + String.join("، ", failed), true);
+            String joined = String.join(", ", failed);
+            appendLog(ctx, actionTag + " ⚠ (" + attempts + "x) " + joined + " | " + beforeSummary + " -> " + afterSummary);
+            return new ToggleResult(true, true,
+                    Lang.t(ctx, "تنبيه: لسه شغال: ", "Warning — still ON: ") + joined, true);
         }
     }
 
@@ -463,11 +467,14 @@ public class PayModeController {
 
         String restoredAcc = getEnabledAccessibilityRaw(ctx);
         if (failed.isEmpty()) {
-            appendLog(ctx, "رجوع ✓ | خدمات: " + summarizeServices(restoredAcc));
-            return new ToggleResult(true, false, "تم استرجاع كل الإعدادات زي ما كانت ✓", false);
+            appendLog(ctx, Lang.t(ctx, "رجوع ✓ | خدمات: ", "Restored ✓ | services: ") + summarizeServices(restoredAcc));
+            return new ToggleResult(true, false,
+                    Lang.t(ctx, "تم استرجاع كل الإعدادات زي ما كانت ✓", "All settings restored ✓"), false);
         } else {
-            appendLog(ctx, "رجوع ⚠ تعذّر فتح: " + String.join("، ", failed) + " | خدمات: " + summarizeServices(restoredAcc));
-            return new ToggleResult(true, false, "تم الرجوع (تعذّر فتح: " + String.join("، ", failed) + ")", true);
+            String joined = String.join(", ", failed);
+            appendLog(ctx, Lang.t(ctx, "رجوع ⚠ تعذّر فتح: ", "Restored ⚠ failed: ") + joined);
+            return new ToggleResult(true, false,
+                    Lang.t(ctx, "تم الرجوع (تعذّر فتح: ", "Restored (couldn't re-enable: ") + joined + ")", true);
         }
     }
 
@@ -680,7 +687,9 @@ public class PayModeController {
     public static String getLogText(Context ctx) {
         String raw = prefs(ctx).getString(KEY_EVENT_LOG, "");
         if (raw == null || raw.trim().isEmpty()) {
-            return "مفيش عمليات متسجلة لسه — كل قفل أو رجوع هيظهر هنا بحالته الفعلية قبل وبعد.";
+            return Lang.t(ctx,
+                    "مفيش عمليات متسجلة لسه — كل قفل أو رجوع هيظهر هنا بحالته الفعلية قبل وبعد.",
+                    "No operations logged yet — every lock/restore will be recorded here with before/after readback.");
         }
         return raw;
     }
@@ -772,9 +781,13 @@ public class PayModeController {
             String body;
             if (restoreAt > System.currentTimeMillis()) {
                 String hhmm = new SimpleDateFormat("hh:mm a", Locale.ROOT).format(new Date(restoreAt));
-                body = "رجوع تلقائي الساعة " + hhmm + " — أو دوس هنا للرجوع فوراً";
+                body = Lang.t(ctx,
+                        "رجوع تلقائي الساعة " + hhmm + " — أو دوس هنا للرجوع فوراً",
+                        "Auto-restore at " + hhmm + " — or tap here to restore now");
             } else {
-                body = "لما تخلص دفع دوس هنا عشان ترجّع كل الإعدادات";
+                body = Lang.t(ctx,
+                        "لما تخلص دفع دوس هنا عشان ترجّع كل الإعدادات",
+                        "Tap here to restore all settings when done paying");
             }
 
             Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -782,18 +795,18 @@ public class PayModeController {
                     : new Notification.Builder(ctx);
 
             b.setSmallIcon(R.drawable.ic_tile_pay)
-                    .setContentTitle("وضع الدفع شغال — جاهز للدفع")
+                    .setContentTitle(Lang.t(ctx, "وضع الدفع شغال — جاهز للدفع", "Pay Mode Active — Ready to Pay"))
                     .setContentText(body)
                     .setOngoing(true)
                     .setContentIntent(restorePi)
                     .addAction(new Notification.Action.Builder(
                             null,
-                            "رجّع الإعدادات الآن",
+                            Lang.t(ctx, "رجّع الإعدادات الآن", "Restore Now"),
                             restorePi
                     ).build())
                     .addAction(new Notification.Action.Builder(
                             null,
-                            "فتح التطبيق",
+                            Lang.t(ctx, "فتح التطبيق", "Open App"),
                             openPi
                     ).build());
 

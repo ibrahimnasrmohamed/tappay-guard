@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Sleek dark rounded bottom-sheet-style dialogs matching TapPayGuard's slate + emerald aesthetic.
+ * Sleek dark rounded bottom-sheet-style dialogs with full Arabic (RTL) & English (LTR) support.
  */
 public class ModernDialog {
 
@@ -83,9 +83,8 @@ public class ModernDialog {
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setBackgroundResource(R.drawable.bg_dialog);
         sheet.setPadding(dp(act, 20), dp(act, 12), dp(act, 20), dp(act, 18));
-        sheet.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        sheet.setLayoutDirection(Lang.isEn(act) ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
 
-        // Subtle drag handle pill
         View handle = new View(act);
         GradientDrawable hBg = new GradientDrawable();
         hBg.setColor(Color.parseColor("#334155"));
@@ -128,6 +127,7 @@ public class ModernDialog {
         Button b = new Button(act);
         b.setText(text);
         b.setAllCaps(false);
+        b.setStateListAnimator(null);
         b.setTextColor(Color.parseColor(textColorHex));
         b.setTextSize(13.5f);
         b.setTypeface(Typeface.DEFAULT_BOLD);
@@ -137,17 +137,14 @@ public class ModernDialog {
         return b;
     }
 
-    public static void showBatteryHealth(
-            Activity act,
-            Runnable onEnable,
-            Runnable onOpenSettings
-    ) {
+    public static void showBatteryHealth(Activity act, Runnable onEnable, Runnable onOpenSettings) {
         LinearLayout outer = createSheetRoot(act);
         LinearLayout sheet = (LinearLayout) outer.getTag();
-        addHeader(act, sheet, "صحة البطارية والشحن المتقدم",
-                "تفعيل الميزات المخفية على أجهزة Honor / MagicOS");
+        addHeader(act, sheet,
+                Lang.t(act, "صحة البطارية والشحن المتقدم", "Battery Health & Smart Charging"),
+                Lang.t(act, "تفعيل الميزات المخفية على أجهزة Honor / MagicOS",
+                        "Unlock hidden Battery Health & charging features on Honor / MagicOS"));
 
-        // Live hardware readings
         Intent st = act.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         int level = -1;
         float tempC = 0f;
@@ -161,7 +158,6 @@ public class ModernDialog {
         }
         int healthVal = BatteryHealthHelper.getCurrentHealthValue(act);
 
-        // 3 stat tiles row
         LinearLayout statsRow = new LinearLayout(act);
         statsRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams srLp = new LinearLayout.LayoutParams(
@@ -170,11 +166,10 @@ public class ModernDialog {
         srLp.bottomMargin = dp(act, 12);
         sheet.addView(statsRow, srLp);
 
-        statsRow.addView(makeStatTile(act, level >= 0 ? (level + "%") : "—", "الشحن", "#34D399", true));
-        statsRow.addView(makeStatTile(act, String.format(Locale.ROOT, "%.1f°C", tempC), "الحرارة", "#60A5FA", true));
-        statsRow.addView(makeStatTile(act, String.format(Locale.ROOT, "%.2fV", voltV), "الفولت", "#FBBF24", false));
+        statsRow.addView(makeStatTile(act, level >= 0 ? (level + "%") : "—", Lang.t(act, "الشحن", "Charge"), "#34D399", true));
+        statsRow.addView(makeStatTile(act, String.format(Locale.ROOT, "%.1f°C", tempC), Lang.t(act, "الحرارة", "Temp"), "#60A5FA", true));
+        statsRow.addView(makeStatTile(act, String.format(Locale.ROOT, "%.2fV", voltV), Lang.t(act, "الفولت", "Voltage"), "#FBBF24", false));
 
-        // Status info card
         LinearLayout statusBox = new LinearLayout(act);
         statusBox.setOrientation(LinearLayout.VERTICAL);
         statusBox.setBackgroundResource(R.drawable.bg_stat_tile);
@@ -184,14 +179,16 @@ public class ModernDialog {
         sbLp.bottomMargin = dp(act, 14);
         sheet.addView(statusBox, sbLp);
 
-        addStatusLine(act, statusBox, "حالة صحة البطارية (النظام)",
-                healthVal > 0 ? (healthVal + "% ✓") : "غير مفعّلة", healthVal > 0);
+        addStatusLine(act, statusBox, Lang.t(act, "حالة صحة البطارية (النظام)", "System Battery Health"),
+                healthVal > 0 ? (healthVal + "% ✓") : Lang.t(act, "غير مفعّلة", "Disabled"), healthVal > 0);
         boolean active = BatteryHealthHelper.isFeatureActive(act);
-        addStatusLine(act, statusBox, "ميزات البطارية والشحن الذكي",
-                active ? "مفعّلة ✓" : "مقفولة", active);
+        addStatusLine(act, statusBox, Lang.t(act, "ميزات البطارية والشحن الذكي", "Smart Charging Features"),
+                active ? Lang.t(act, "مفعّلة ✓", "Enabled ✓") : Lang.t(act, "مقفولة", "Off"), active);
 
         TextView note = new TextView(act);
-        note.setText("ملحوظة: النسبة الظاهرة في البداية (100%) بتفتحلك القائمة وخيارات حماية البطارية والشحن الذكي، وبعدها النظام نفسه يحدّثها حسب دورات الشحن لو جهازك بيدعم حساس السعة.");
+        note.setText(Lang.t(act,
+                "ملحوظة: النسبة الظاهرة في البداية (100%) بتفتحلك القائمة وخيارات حماية البطارية والشحن الذكي، وبعدها النظام نفسه يحدّثها حسب دورات الشحن لو جهازك بيدعم حساس السعة.",
+                "Note: The initial 100% value unlocks the hidden Battery Health & 80% protection menu; the OS updates it over charge cycles if supported by your battery fuel-gauge."));
         note.setTextColor(Color.parseColor("#94A3B8"));
         note.setTextSize(11f);
         note.setLineSpacing(dp(act, 2), 1f);
@@ -202,7 +199,9 @@ public class ModernDialog {
 
         Dialog dlg = createBaseDialog(act, outer);
 
-        Button btnEnable = makeButton(act, "تفعيل صحة البطارية والشحن المتقدم (13 إعداد)", R.drawable.bg_btn_pay, "#FFFFFF", 48);
+        Button btnEnable = makeButton(act,
+                Lang.t(act, "تفعيل صحة البطارية والشحن المتقدم (13 إعداد)", "Enable Battery Health & Smart Charging (13 keys)"),
+                R.drawable.bg_btn_pay, "#FFFFFF", 48);
         btnEnable.setOnClickListener(v -> {
             dlg.dismiss();
             onEnable.run();
@@ -216,7 +215,7 @@ public class ModernDialog {
         r2Lp.topMargin = dp(act, 8);
         sheet.addView(row2, r2Lp);
 
-        Button btnSettings = makeButton(act, "فتح إعدادات البطارية", R.drawable.bg_pill_on, "#E0F2FE", 42);
+        Button btnSettings = makeButton(act, Lang.t(act, "فتح إعدادات البطارية", "Open Battery Settings"), R.drawable.bg_pill_on, "#E0F2FE", 42);
         LinearLayout.LayoutParams bsLp = new LinearLayout.LayoutParams(0, dp(act, 42), 1.3f);
         bsLp.setMarginEnd(dp(act, 8));
         btnSettings.setLayoutParams(bsLp);
@@ -226,7 +225,7 @@ public class ModernDialog {
         });
         row2.addView(btnSettings);
 
-        Button btnClose = makeButton(act, "إغلاق", R.drawable.bg_chip_idle, "#CBD5E1", 42);
+        Button btnClose = makeButton(act, Lang.t(act, "إغلاق", "Close"), R.drawable.bg_chip_idle, "#CBD5E1", 42);
         btnClose.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 42), 0.7f));
         btnClose.setOnClickListener(v -> dlg.dismiss());
         row2.addView(btnClose);
@@ -235,22 +234,25 @@ public class ModernDialog {
     }
 
     public static void showGuide(Activity act, Runnable onOpenDevSettings) {
-        final int[] stepRes = new int[]{
-                R.drawable.img_step_1,
-                R.drawable.img_step_2,
-                R.drawable.img_step_3,
-                R.drawable.img_step_4,
-                R.drawable.img_step_5,
-                R.drawable.img_step_6
-        };
+        final boolean en = Lang.isEn(act);
+        final int[] stepRes = en
+                ? new int[]{
+                        R.drawable.img_step_1_en, R.drawable.img_step_2_en, R.drawable.img_step_3_en,
+                        R.drawable.img_step_4_en, R.drawable.img_step_5_en, R.drawable.img_step_6_en
+                }
+                : new int[]{
+                        R.drawable.img_step_1, R.drawable.img_step_2, R.drawable.img_step_3,
+                        R.drawable.img_step_4, R.drawable.img_step_5, R.drawable.img_step_6
+                };
         final int[] curIdx = new int[]{0};
 
         LinearLayout outer = createSheetRoot(act);
         LinearLayout sheet = (LinearLayout) outer.getTag();
-        addHeader(act, sheet, "التعليمات المصوّرة (6 خطوات)",
-                "قلّب بين الـ 6 صور من أول فتح التطبيق لحد ما يرجع يشتغل للأبد");
+        addHeader(act, sheet,
+                en ? "Visual Setup Guide (6 Steps)" : "التعليمات المصوّرة (6 خطوات)",
+                en ? "Swipe or tap 1–6 to see every screen from setup to 1-tap payments"
+                        : "قلّب بين الـ 6 صور من أول فتح التطبيق لحد ما يرجع يشتغل للأبد");
 
-        // Image preview card (tap for fullscreen gallery)
         LinearLayout imgCard = new LinearLayout(act);
         imgCard.setOrientation(LinearLayout.VERTICAL);
         imgCard.setBackgroundResource(R.drawable.bg_stat_tile);
@@ -260,12 +262,11 @@ public class ModernDialog {
         iv.setImageResource(stepRes[0]);
         iv.setAdjustViewBounds(true);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 360));
-        imgCard.addView(iv, ivLp);
+        imgCard.addView(iv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 360)));
 
         TextView tapHint = new TextView(act);
-        tapHint.setText("اضغط على الصورة لتكبيرها ملء الشاشة");
+        tapHint.setText(en ? "Tap image to view fullscreen" : "اضغط على الصورة لتكبيرها ملء الشاشة");
         tapHint.setTextColor(Color.parseColor("#34D399"));
         tapHint.setTextSize(11.5f);
         tapHint.setGravity(Gravity.CENTER);
@@ -280,7 +281,6 @@ public class ModernDialog {
         icLp.bottomMargin = dp(act, 10);
         sheet.addView(imgCard, icLp);
 
-        // 6 interactive step number chips (1..6)
         LinearLayout dotsRow = new LinearLayout(act);
         dotsRow.setOrientation(LinearLayout.HORIZONTAL);
         dotsRow.setGravity(Gravity.CENTER);
@@ -291,7 +291,6 @@ public class ModernDialog {
 
         final Button[] stepChips = new Button[stepRes.length];
         for (int i = 0; i < stepRes.length; i++) {
-            final int idx = i;
             Button chip = new Button(act);
             chip.setText(String.valueOf(i + 1));
             chip.setAllCaps(false);
@@ -305,7 +304,6 @@ public class ModernDialog {
             stepChips[i] = chip;
         }
 
-        // Prev / Next navigation row
         LinearLayout navRow = new LinearLayout(act);
         navRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams nrLp = new LinearLayout.LayoutParams(
@@ -313,15 +311,13 @@ public class ModernDialog {
         nrLp.bottomMargin = dp(act, 10);
         sheet.addView(navRow, nrLp);
 
-        Button btnPrev = makeButton(act, "▸ السابق", R.drawable.bg_chip_idle, "#E2E8F0", 42);
-        btnPrev.setStateListAnimator(null);
+        Button btnPrev = makeButton(act, en ? "◂ Prev" : "▸ السابق", R.drawable.bg_chip_idle, "#E2E8F0", 42);
         LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(0, dp(act, 42), 1f);
         prLp.setMarginEnd(dp(act, 8));
         btnPrev.setLayoutParams(prLp);
         navRow.addView(btnPrev);
 
-        Button btnNext = makeButton(act, "التالي (2/6) ◂", R.drawable.bg_btn_pay, "#FFFFFF", 42);
-        btnNext.setStateListAnimator(null);
+        Button btnNext = makeButton(act, en ? "Next (2/6) ▸" : "التالي (2/6) ◂", R.drawable.bg_btn_pay, "#FFFFFF", 42);
         btnNext.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 42), 1.3f));
         navRow.addView(btnNext);
 
@@ -336,9 +332,9 @@ public class ModernDialog {
             btnPrev.setEnabled(i > 0);
             btnPrev.setAlpha(i > 0 ? 1f : 0.4f);
             if (i < stepRes.length - 1) {
-                btnNext.setText("التالي (" + (i + 2) + "/6) ◂");
+                btnNext.setText(en ? ("Next (" + (i + 2) + "/6) ▸") : ("التالي (" + (i + 2) + "/6) ◂"));
             } else {
-                btnNext.setText("البداية (1/6) ↺");
+                btnNext.setText(en ? "Restart (1/6) ↺" : "البداية (1/6) ↺");
             }
         };
 
@@ -364,13 +360,11 @@ public class ModernDialog {
 
         Dialog dlg = createBaseDialog(act, outer);
 
-        // Bottom actions row
         LinearLayout row = new LinearLayout(act);
         row.setOrientation(LinearLayout.HORIZONTAL);
         sheet.addView(row);
 
-        Button btnDev = makeButton(act, "افتح خيارات المطور", R.drawable.bg_pill_on, "#E0F2FE", 44);
-        btnDev.setStateListAnimator(null);
+        Button btnDev = makeButton(act, en ? "Open Developer Options" : "افتح خيارات المطور", R.drawable.bg_pill_on, "#E0F2FE", 44);
         LinearLayout.LayoutParams devLp = new LinearLayout.LayoutParams(0, dp(act, 44), 1.2f);
         devLp.setMarginEnd(dp(act, 8));
         btnDev.setLayoutParams(devLp);
@@ -380,8 +374,7 @@ public class ModernDialog {
         });
         row.addView(btnDev);
 
-        Button btnOk = makeButton(act, "إغلاق", R.drawable.bg_chip_idle, "#CBD5E1", 44);
-        btnOk.setStateListAnimator(null);
+        Button btnOk = makeButton(act, en ? "Close" : "إغلاق", R.drawable.bg_chip_idle, "#CBD5E1", 44);
         btnOk.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 44), 0.8f));
         btnOk.setOnClickListener(v -> dlg.dismiss());
         row.addView(btnOk);
@@ -390,13 +383,14 @@ public class ModernDialog {
     }
 
     public static void showFullscreenGallery(Activity act, int[] resIds, int startIndex) {
+        final boolean en = Lang.isEn(act);
         final int[] idx = new int[]{startIndex};
         LinearLayout root = new LinearLayout(act);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setBackgroundColor(Color.parseColor("#F5070B14"));
         root.setPadding(dp(act, 10), dp(act, 28), dp(act, 10), dp(act, 24));
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(en ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
 
         ScrollView sc = new ScrollView(act);
         ImageView iv = new ImageView(act);
@@ -420,22 +414,19 @@ public class ModernDialog {
         nLp.topMargin = dp(act, 10);
         root.addView(nav, nLp);
 
-        Button btnPrev = makeButton(act, "▸ السابق", R.drawable.bg_chip_idle, "#E2E8F0", 44);
-        btnPrev.setStateListAnimator(null);
+        Button btnPrev = makeButton(act, en ? "◂ Prev" : "▸ السابق", R.drawable.bg_chip_idle, "#E2E8F0", 44);
         LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(0, dp(act, 44), 1f);
         pLp.setMarginEnd(dp(act, 6));
         btnPrev.setLayoutParams(pLp);
         nav.addView(btnPrev);
 
-        Button btnNext = makeButton(act, "التالي ◂", R.drawable.bg_btn_pay, "#FFFFFF", 44);
-        btnNext.setStateListAnimator(null);
+        Button btnNext = makeButton(act, en ? "Next ▸" : "التالي ◂", R.drawable.bg_btn_pay, "#FFFFFF", 44);
         LinearLayout.LayoutParams nxLp = new LinearLayout.LayoutParams(0, dp(act, 44), 1f);
         nxLp.setMarginEnd(dp(act, 6));
         btnNext.setLayoutParams(nxLp);
         nav.addView(btnNext);
 
-        Button btnClose = makeButton(act, "إغلاق", R.drawable.bg_pill_warn, "#FEF3C7", 44);
-        btnClose.setStateListAnimator(null);
+        Button btnClose = makeButton(act, en ? "Close" : "إغلاق", R.drawable.bg_pill_warn, "#FEF3C7", 44);
         btnClose.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 44), 0.7f));
         nav.addView(btnClose);
 
@@ -443,18 +434,17 @@ public class ModernDialog {
             iv.setImageResource(resIds[idx[0]]);
             btnPrev.setEnabled(idx[0] > 0);
             btnPrev.setAlpha(idx[0] > 0 ? 1f : 0.4f);
-            btnNext.setText(idx[0] < resIds.length - 1
-                    ? ("التالي (" + (idx[0] + 2) + "/" + resIds.length + ") ◂")
-                    : "البداية ↺");
+            if (idx[0] < resIds.length - 1) {
+                btnNext.setText(en
+                        ? ("Next (" + (idx[0] + 2) + "/" + resIds.length + ") ▸")
+                        : ("التالي (" + (idx[0] + 2) + "/" + resIds.length + ") ◂"));
+            } else {
+                btnNext.setText(en ? "Restart ↺" : "البداية ↺");
+            }
         };
 
-        btnPrev.setOnClickListener(v -> {
-            if (idx[0] > 0) { idx[0]--; sync.run(); }
-        });
-        btnNext.setOnClickListener(v -> {
-            idx[0] = (idx[0] + 1) % resIds.length;
-            sync.run();
-        });
+        btnPrev.setOnClickListener(v -> { if (idx[0] > 0) { idx[0]--; sync.run(); } });
+        btnNext.setOnClickListener(v -> { idx[0] = (idx[0] + 1) % resIds.length; sync.run(); });
         btnClose.setOnClickListener(v -> dlg.dismiss());
         sync.run();
 
@@ -464,7 +454,9 @@ public class ModernDialog {
     public static void showLog(Activity act, String logText, Runnable onCopy, Runnable onClear) {
         LinearLayout outer = createSheetRoot(act);
         LinearLayout sheet = (LinearLayout) outer.getTag();
-        addHeader(act, sheet, "سجل العمليات التشخيصي", "تتبع دقيق لكل عملية قفل ورجوع قبل وبعد");
+        addHeader(act, sheet,
+                Lang.t(act, "سجل العمليات التشخيصي", "Diagnostic Activity Log"),
+                Lang.t(act, "تتبع دقيق لكل عملية قفل ورجوع قبل وبعد", "Exact before/after readback for every toggle"));
 
         ScrollView scroll = new ScrollView(act);
         scroll.setBackgroundResource(R.drawable.bg_stat_tile);
@@ -491,14 +483,14 @@ public class ModernDialog {
         row.setOrientation(LinearLayout.HORIZONTAL);
         sheet.addView(row);
 
-        Button btnCopy = makeButton(act, "نسخ", R.drawable.bg_pill_on, "#E0F2FE", 42);
+        Button btnCopy = makeButton(act, Lang.t(act, "نسخ", "Copy"), R.drawable.bg_pill_on, "#E0F2FE", 42);
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, dp(act, 42), 1f);
         cLp.setMarginEnd(dp(act, 6));
         btnCopy.setLayoutParams(cLp);
         btnCopy.setOnClickListener(v -> onCopy.run());
         row.addView(btnCopy);
 
-        Button btnClear = makeButton(act, "مسح", R.drawable.bg_pill_warn, "#FEF3C7", 42);
+        Button btnClear = makeButton(act, Lang.t(act, "مسح", "Clear"), R.drawable.bg_pill_warn, "#FEF3C7", 42);
         LinearLayout.LayoutParams clLp = new LinearLayout.LayoutParams(0, dp(act, 42), 1f);
         clLp.setMarginEnd(dp(act, 6));
         btnClear.setLayoutParams(clLp);
@@ -508,7 +500,7 @@ public class ModernDialog {
         });
         row.addView(btnClear);
 
-        Button btnClose = makeButton(act, "إغلاق", R.drawable.bg_chip_idle, "#CBD5E1", 42);
+        Button btnClose = makeButton(act, Lang.t(act, "إغلاق", "Close"), R.drawable.bg_chip_idle, "#CBD5E1", 42);
         btnClose.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 42), 1f));
         btnClose.setOnClickListener(v -> dlg.dismiss());
         row.addView(btnClose);
@@ -519,7 +511,9 @@ public class ModernDialog {
     public static void showBankPicker(Activity act, List<PickerItem> items, BankSaveCallback cb) {
         LinearLayout outer = createSheetRoot(act);
         LinearLayout sheet = (LinearLayout) outer.getTag();
-        addHeader(act, sheet, "اختيار التطبيقات البنكية", "علّم على التطبيقات اللي عايزها في الشريط السريع");
+        addHeader(act, sheet,
+                Lang.t(act, "اختيار التطبيقات البنكية", "Select Banking Apps"),
+                Lang.t(act, "علّم على التطبيقات اللي عايزها في الشريط السريع", "Pick apps to show in the Quick Bank Launcher"));
 
         ScrollView scroll = new ScrollView(act);
         LinearLayout list = new LinearLayout(act);
@@ -565,7 +559,7 @@ public class ModernDialog {
         btns.setOrientation(LinearLayout.HORIZONTAL);
         sheet.addView(btns);
 
-        Button btnSave = makeButton(act, "حفظ الاختيارات", R.drawable.bg_btn_pay, "#FFFFFF", 46);
+        Button btnSave = makeButton(act, Lang.t(act, "حفظ الاختيارات", "Save Selection"), R.drawable.bg_btn_pay, "#FFFFFF", 46);
         LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, dp(act, 46), 1.4f);
         sLp.setMarginEnd(dp(act, 8));
         btnSave.setLayoutParams(sLp);
@@ -581,7 +575,7 @@ public class ModernDialog {
         });
         btns.addView(btnSave);
 
-        Button btnCancel = makeButton(act, "إلغاء", R.drawable.bg_chip_idle, "#CBD5E1", 46);
+        Button btnCancel = makeButton(act, Lang.t(act, "إلغاء", "Cancel"), R.drawable.bg_chip_idle, "#CBD5E1", 46);
         btnCancel.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 46), 0.7f));
         btnCancel.setOnClickListener(v -> dlg.dismiss());
         btns.addView(btnCancel);
@@ -589,13 +583,7 @@ public class ModernDialog {
         dlg.show();
     }
 
-    public static void showConfirmAction(
-            Activity act,
-            String title,
-            String message,
-            String primaryText,
-            Runnable onPrimary
-    ) {
+    public static void showConfirmAction(Activity act, String title, String message, String primaryText, Runnable onPrimary) {
         LinearLayout outer = createSheetRoot(act);
         LinearLayout sheet = (LinearLayout) outer.getTag();
         addHeader(act, sheet, title, null);
@@ -627,7 +615,7 @@ public class ModernDialog {
         });
         row.addView(btnPrimary);
 
-        Button btnCancel = makeButton(act, "إلغاء", R.drawable.bg_chip_idle, "#CBD5E1", 44);
+        Button btnCancel = makeButton(act, Lang.t(act, "إلغاء", "Cancel"), R.drawable.bg_chip_idle, "#CBD5E1", 44);
         btnCancel.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 44), 0.7f));
         btnCancel.setOnClickListener(v -> dlg.dismiss());
         row.addView(btnCancel);
@@ -638,8 +626,10 @@ public class ModernDialog {
     public static void showWirelessWizard(Activity act, Runnable onOpenDevSettings, Runnable onManual) {
         LinearLayout outer = createSheetRoot(act);
         LinearLayout sheet = (LinearLayout) outer.getTag();
-        addHeader(act, sheet, "التفعيل المباشر بدون Shizuku",
-                "مُفعِّل لاسلكي مدمج — يعمل على أندرويد 11+ مرة واحدة فقط");
+        addHeader(act, sheet,
+                Lang.t(act, "التفعيل المباشر بدون كمبيوتر", "Direct Wireless Activation"),
+                Lang.t(act, "مُفعِّل لاسلكي مدمج — يعمل على أندرويد 11+ مرة واحدة فقط",
+                        "Built-in Android 11+ wireless pairing — one-time setup, no PC needed"));
 
         LinearLayout list = new LinearLayout(act);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -649,16 +639,22 @@ public class ModernDialog {
         lLp.bottomMargin = dp(act, 14);
         sheet.addView(list, lLp);
 
-        addGuideStep(act, list, "1", "افتح التصحيح اللاسلكي",
-                "دوس «افتح خيارات المطور» تحت، فعّل «التصحيح اللاسلكي» (لازم تكون على Wi-Fi)، وادخل عليه.");
-        addGuideStep(act, list, "2", "اختار «إقران الجهاز برمز إقران»",
-                "هيظهرلك كود من 6 أرقام، وفي نفس اللحظة هيظهرلك إشعار من تطبيقنا في الشريط العلوي.");
-        addGuideStep(act, list, "3", "اكتب الـ 6 أرقام في الإشعار",
-                "اسحب شريط الإشعارات، دوس «أدخل الكود» واكتب الـ 6 أرقام — التطبيق هيفعّل نفسه تلقائياً في ثانيتين!");
+        addGuideStep(act, list, "1",
+                Lang.t(act, "افتح التصحيح اللاسلكي", "Enable Wireless Debugging"),
+                Lang.t(act, "دوس «افتح خيارات المطور» تحت، فعّل «التصحيح اللاسلكي» (لازم تكون على Wi-Fi)، وادخل عليه.",
+                        "Tap \"Open Developer Options\" below, turn ON Wireless Debugging (Wi-Fi required), and open it."));
+        addGuideStep(act, list, "2",
+                Lang.t(act, "اختار «إقران الجهاز برمز إقران»", "Tap \"Pair device with pairing code\""),
+                Lang.t(act, "هيظهرلك كود من 6 أرقام، وفي نفس اللحظة هيظهرلك إشعار من تطبيقنا في الشريط العلوي.",
+                        "A 6-digit code will appear and our app's notification will immediately pop up."));
+        addGuideStep(act, list, "3",
+                Lang.t(act, "اكتب الـ 6 أرقام في الإشعار", "Enter the 6 digits in the notification"),
+                Lang.t(act, "اسحب شريط الإشعارات، دوس «أدخل الكود» واكتب الـ 6 أرقام — التطبيق هيفعّل نفسه تلقائياً في ثانيتين!",
+                        "Pull down the shade, tap \"Enter Code\", type the 6 digits — permissions activate automatically in 2 seconds!"));
 
         Dialog dlg = createBaseDialog(act, outer);
 
-        Button btnOpen = makeButton(act, "افتح خيارات المطور الآن", R.drawable.bg_btn_pay, "#FFFFFF", 48);
+        Button btnOpen = makeButton(act, Lang.t(act, "افتح خيارات المطور الآن", "Open Developer Options Now"), R.drawable.bg_btn_pay, "#FFFFFF", 48);
         btnOpen.setOnClickListener(v -> {
             dlg.dismiss();
             onOpenDevSettings.run();
@@ -672,7 +668,7 @@ public class ModernDialog {
         rLp.topMargin = dp(act, 8);
         sheet.addView(row, rLp);
 
-        Button btnManual = makeButton(act, "إدخال البورت والكود يدوياً", R.drawable.bg_pill_on, "#E0F2FE", 42);
+        Button btnManual = makeButton(act, Lang.t(act, "إدخال البورت والكود يدوياً", "Enter Port & Code Manually"), R.drawable.bg_pill_on, "#E0F2FE", 42);
         LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(0, dp(act, 42), 1.3f);
         mLp.setMarginEnd(dp(act, 8));
         btnManual.setLayoutParams(mLp);
@@ -682,7 +678,7 @@ public class ModernDialog {
         });
         row.addView(btnManual);
 
-        Button btnClose = makeButton(act, "إغلاق", R.drawable.bg_chip_idle, "#CBD5E1", 42);
+        Button btnClose = makeButton(act, Lang.t(act, "إغلاق", "Close"), R.drawable.bg_chip_idle, "#CBD5E1", 42);
         btnClose.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 42), 0.7f));
         btnClose.setOnClickListener(v -> dlg.dismiss());
         row.addView(btnClose);
@@ -693,11 +689,13 @@ public class ModernDialog {
     public static void showManualPairInput(Activity act, int prefillPort, String prefillCode, ManualPairCallback cb) {
         LinearLayout outer = createSheetRoot(act);
         LinearLayout sheet = (LinearLayout) outer.getTag();
-        addHeader(act, sheet, "إدخال كود الإقران يدوياً",
-                "البورت والكود المنسوخ بيتملوا تلقائياً لو متاحين — عدّلهم لو محتاج");
+        addHeader(act, sheet,
+                Lang.t(act, "إدخال كود الإقران يدوياً", "Manual Pairing Code Entry"),
+                Lang.t(act, "البورت والكود المنسوخ بيتملوا تلقائياً لو متاحين — عدّلهم لو محتاج",
+                        "Detected port & copied code auto-fill when available"));
 
         EditText etPort = new EditText(act);
-        etPort.setHint("رقم البورت (مثال: 37419)");
+        etPort.setHint(Lang.t(act, "رقم البورت (مثال: 37419)", "Pairing Port (e.g. 37419)"));
         if (prefillPort > 0) etPort.setText(String.valueOf(prefillPort));
         etPort.setHintTextColor(Color.parseColor("#64748B"));
         etPort.setTextColor(Color.parseColor("#F8FAFC"));
@@ -711,7 +709,7 @@ public class ModernDialog {
         sheet.addView(etPort, pLp);
 
         EditText etCode = new EditText(act);
-        etCode.setHint("كود الإقران (6 أرقام)");
+        etCode.setHint(Lang.t(act, "كود الإقران (6 أرقام)", "6-digit Pairing Code"));
         if (prefillCode != null && !prefillCode.isEmpty()) etCode.setText(prefillCode);
         etCode.setHintTextColor(Color.parseColor("#64748B"));
         etCode.setTextColor(Color.parseColor("#F8FAFC"));
@@ -731,7 +729,7 @@ public class ModernDialog {
         row.setOrientation(LinearLayout.HORIZONTAL);
         sheet.addView(row);
 
-        Button btnGo = makeButton(act, "إقران وتفعيل الآن", R.drawable.bg_btn_pay, "#FFFFFF", 46);
+        Button btnGo = makeButton(act, Lang.t(act, "إقران وتفعيل الآن", "Pair & Activate Now"), R.drawable.bg_btn_pay, "#FFFFFF", 46);
         LinearLayout.LayoutParams gLp = new LinearLayout.LayoutParams(0, dp(act, 46), 1.3f);
         gLp.setMarginEnd(dp(act, 8));
         btnGo.setLayoutParams(gLp);
@@ -741,7 +739,7 @@ public class ModernDialog {
             int port = -1;
             try { port = Integer.parseInt(pStr); } catch (Throwable ignored) {}
             if (port <= 0 || code.length() < 6) {
-                etCode.setError("أدخل البورت والكود (6 أرقام)");
+                etCode.setError(Lang.t(act, "أدخل البورت والكود (6 أرقام)", "Enter valid port and 6-digit code"));
                 return;
             }
             dlg.dismiss();
@@ -749,7 +747,7 @@ public class ModernDialog {
         });
         row.addView(btnGo);
 
-        Button btnCancel = makeButton(act, "إلغاء", R.drawable.bg_chip_idle, "#CBD5E1", 46);
+        Button btnCancel = makeButton(act, Lang.t(act, "إلغاء", "Cancel"), R.drawable.bg_chip_idle, "#CBD5E1", 46);
         btnCancel.setLayoutParams(new LinearLayout.LayoutParams(0, dp(act, 46), 0.7f));
         btnCancel.setOnClickListener(v -> dlg.dismiss());
         row.addView(btnCancel);

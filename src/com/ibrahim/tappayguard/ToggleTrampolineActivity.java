@@ -21,7 +21,9 @@ public class ToggleTrampolineActivity extends Activity {
         PayModeController.ToggleResult res;
 
         if (!PayModeController.hasWritePermission(this)) {
-            Toast.makeText(this, "محتاج تفعيل صلاحية WRITE_SECURE_SETTINGS الأول", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Lang.t(this,
+                    "محتاج تفعيل صلاحية التطبيق الأول",
+                    "Please activate app permissions first"), Toast.LENGTH_LONG).show();
             Intent openMain = new Intent(this, MainActivity.class);
             openMain.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(openMain);

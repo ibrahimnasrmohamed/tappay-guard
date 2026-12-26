@@ -90,8 +90,11 @@ public class WirelessPairingService extends Service {
 
         if (ACTION_START.equals(action)) {
             isRunning = true;
-            startAsForeground("جاري البحث عن خدمة الإقران اللاسلكي...",
-                    "افتح خيارات المطور ← التصحيح اللاسلكي ← إقران الجهاز برمز إقران", false);
+            startAsForeground(
+                    Lang.t(this, "جاري البحث عن خدمة الإقران اللاسلكي...", "Searching for wireless pairing..."),
+                    Lang.t(this, "افتح خيارات المطور ← التصحيح اللاسلكي ← إقران الجهاز برمز إقران",
+                            "Open Developer Options → Wireless Debugging → Pair with pairing code"),
+                    false);
             startDiscovery();
             return START_NOT_STICKY;
         }
@@ -100,13 +103,17 @@ public class WirelessPairingService extends Service {
             Bundle results = RemoteInput.getResultsFromIntent(intent);
             String code = results != null ? String.valueOf(results.getCharSequence(KEY_REMOTE_CODE, "")).trim() : "";
             if (code.length() < 6) {
-                updateNotification("الكود ناقص — أدخل الـ 6 أرقام كاملة",
-                        "البورت المكتشف: " + (pairingPort > 0 ? pairingPort : "غير معروف"), true);
+                updateNotification(
+                        Lang.t(this, "الكود ناقص — أدخل الـ 6 أرقام كاملة", "Incomplete code — enter all 6 digits"),
+                        Lang.t(this, "البورت المكتشف: ", "Detected port: ") + (pairingPort > 0 ? pairingPort : "—"), true);
                 return START_NOT_STICKY;
             }
             if (pairingPort <= 0) {
-                updateNotification("لسه ما لقطش بورت الإقران — افتح شاشة رمز الإقران الأول",
-                        "اضغط «إقران الجهاز برمز إقران» في التصحيح اللاسلكي", true);
+                updateNotification(
+                        Lang.t(this, "لسه ما لقطش بورت الإقران — افتح شاشة رمز الإقران الأول",
+                                "Pairing port not found yet — open the pairing code dialog first"),
+                        Lang.t(this, "اضغط «إقران الجهاز برمز إقران» في التصحيح اللاسلكي",
+                                "Tap \"Pair device with pairing code\" in Wireless Debugging"), true);
                 return START_NOT_STICKY;
             }
             runPairAndGrant(pairingHost, pairingPort, code);
@@ -164,9 +171,16 @@ public class WirelessPairingService extends Service {
                             PayModeController.appendLog(WirelessPairingService.this,
                                     "مُفعِّل لاسلكي: تم رصد بورت الإقران " + pairingPort);
                             if (!working) {
-                                updateNotification("تم رصد الإقران (بورت " + pairingPort + ") ✓",
-                                        "اضغط «أدخل الكود» واكتب الـ 6 أرقام اللي قدامك على الشاشة", true);
-                                notifyStatus("تم رصد بورت الإقران: " + pairingPort, false);
+                                updateNotification(
+                                        Lang.t(WirelessPairingService.this,
+                                                "تم رصد الإقران (بورت " + pairingPort + ") ✓",
+                                                "Pairing detected (port " + pairingPort + ") ✓"),
+                                        Lang.t(WirelessPairingService.this,
+                                                "اضغط «أدخل الكود» واكتب الـ 6 أرقام اللي قدامك على الشاشة",
+                                                "Tap \"Enter Code\" and type the 6 digits shown on screen"),
+                                        true);
+                                notifyStatus(Lang.t(WirelessPairingService.this,
+                                        "تم رصد بورت الإقران: ", "Detected pairing port: ") + pairingPort, false);
                             }
                         }
                     });
@@ -363,7 +377,7 @@ public class WirelessPairingService extends Service {
 
         if (withCodeInput) {
             RemoteInput ri = new RemoteInput.Builder(KEY_REMOTE_CODE)
-                    .setLabel("اكتب كود الإقران (6 أرقام)")
+                    .setLabel(Lang.t(this, "اكتب كود الإقران (6 أرقام)", "Enter 6-digit pairing code"))
                     .build();
             Intent replyIntent = new Intent(this, WirelessPairingService.class);
             replyIntent.setAction(ACTION_REPLY_CODE);
@@ -371,7 +385,7 @@ public class WirelessPairingService extends Service {
                     | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             PendingIntent replyPi = PendingIntent.getService(this, 4456, replyIntent, flags);
             Notification.Action replyAction = new Notification.Action.Builder(
-                    null, "أدخل الكود (6 أرقام)", replyPi)
+                    null, Lang.t(this, "أدخل الكود (6 أرقام)", "Enter Code (6 digits)"), replyPi)
                     .addRemoteInput(ri)
                     .build();
             b.addAction(replyAction);
@@ -381,7 +395,7 @@ public class WirelessPairingService extends Service {
         stopIntent.setAction(ACTION_STOP);
         PendingIntent stopPi = PendingIntent.getService(this, 4457, stopIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        b.addAction(new Notification.Action.Builder(null, "إلغاء", stopPi).build());
+        b.addAction(new Notification.Action.Builder(null, Lang.t(this, "إلغاء", "Cancel"), stopPi).build());
 
         return b.build();
     }

@@ -64,9 +64,13 @@ public class PayModeTileService extends TileService {
         }
         boolean payMode = PayModeController.isPayModeActive(this);
         tile.setState(payMode ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        tile.setLabel(payMode ? "جاهز للدفع ✓" : "وضع الدفع");
+        tile.setLabel(payMode
+                ? Lang.t(this, "جاهز للدفع ✓", "Pay Ready ✓")
+                : Lang.t(this, "وضع الدفع", "Pay Mode"));
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            tile.setSubtitle(payMode ? "دوس للرجوع" : "اقفل الكل");
+            tile.setSubtitle(payMode
+                    ? Lang.t(this, "دوس للرجوع", "Tap to restore")
+                    : Lang.t(this, "اقفل الكل", "Disable all"));
         }
         tile.updateTile();
     }

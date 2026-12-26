@@ -41,37 +41,56 @@
                 android:paddingEnd="10dp">
 
                 <TextView
+                    android:id="@+id/tv_app_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="وضع الدفع السريع"
                     android:textColor="#F8FAFC"
-                    android:textSize="21sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tv_app_subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Tap Pay والتطبيقات البنكية • v3.3"
+                    android:text="Tap Pay والتطبيقات البنكية • v3.4"
                     android:textColor="#94A3B8"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_top_lang"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:minWidth="46dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:layout_marginEnd="6dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_chip_idle"
+                android:fontFamily="sans-serif-medium"
+                android:text="EN"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_top_activate"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="86dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:layout_height="34dp"
+                android:minWidth="74dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:stateListAnimator="@null"
                 android:background="@drawable/bg_pill_off"
                 android:fontFamily="sans-serif-medium"
                 android:text="مفعّل ✓"
                 android:textAllCaps="false"
                 android:textColor="#D1FAE5"
-                android:textSize="12.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -371,6 +390,7 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tv_banks_title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -397,6 +417,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/tv_banks_sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
@@ -432,6 +453,7 @@
             android:layout_marginBottom="16dp">
 
             <TextView
+                android:id="@+id/tv_timer_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
@@ -441,6 +463,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tv_timer_sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -525,6 +548,7 @@
             android:layout_marginBottom="16dp">
 
             <TextView
+                android:id="@+id/tv_options_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"

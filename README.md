@@ -1,17 +1,110 @@
+<p align="center">
+  <strong><a href="#english">🇬🇧 English</a></strong> &nbsp;·&nbsp; <strong><a href="#العربية">🇪🇬 العربية</a></strong>
+</p>
+
+---
+
+<a id="english"></a>
+
+# 🛡️ Tap Pay Guard — v3.4
+
+A lightweight, open-source Android utility (**~1.5 MB**, zero ads, zero tracking, **no PC and no Shizuku required**) that solves banking & NFC payment apps (such as **NBE Tap Pay**, **InstaPay**, and similar banking apps) refusing to run while **Developer Options**, **USB/Wireless Debugging**, or **Accessibility Services** are enabled.
+
+With **one tap**, Tap Pay Guard saves your exact configuration and temporarily turns those settings off so you can pay. With **a second tap** (or automatically via a background countdown timer), it restores every setting and Accessibility service **back to its exact previous state**.
+
+Supports **English & Arabic** automatically (following your system language, plus an instant **`EN / عربي`** switch inside the app).
+
+---
+
+## 📥 Direct Download (APK)
+
+1. Open the **[Latest Release](https://github.com/ibrahimnasrmohamed/tappay-guard/releases/latest)** page.
+2. Download and install **`TapPayGuard-v3.4.apk`** (Android 8.0+ supported; one-time PC-free wireless self-activation supports **Android 11+**).
+
+---
+
+## ✨ Key Features
+
+- **🔒 1-Tap Pay Mode Toggle:** Snapshots your current state, then cleanly disables in order: Wireless Debugging → USB Debugging → Developer Options → all active Accessibility Services (e.g., Cube ACR Helper, etc.), with **readback verification and automatic retries** so nothing stays stuck enabled.
+- **↩️ 100% Exact Restore:** Restores Developer Options, debugging toggles, and your exact original Accessibility Services list with a clean service rebind (including MagicOS / Honor support).
+- **📡 Built-In PC-Free Activation (Android 11+, No Shizuku):** Includes a pure-Java Wireless ADB client (`SPAKE25519 + TLS 1.3`) right inside the app — pair once in 10 seconds with the 6-digit code, and you can turn off Wireless Debugging and Developer Options forever afterward.
+- **📋 Clipboard Auto-Pair:** Copy the 6-digit pairing code and switch back to the app (or enter it straight from the notification) — Tap Pay Guard automatically detects the pairing port and completes activation.
+- **⏱️ Auto-Restore Timer (3 / 5 / 15 min):** Forgot to toggle back after paying? An exact background timer automatically restores your settings even with the screen off.
+- **📶 Live NFC Check:** Alerts you if NFC is turned off before you reach the payment terminal, with a 1-tap shortcut to NFC settings.
+- **🏦 Quick Banking App Bar:** Pin **Tap Pay**, **InstaPay**, or any banking apps — tapping any app activates Pay Mode and launches it immediately.
+- **🧩 3 Fast Triggers:** `1×1` Home Screen Widget + Quick Settings Tile + persistent reminder notification with a **"Restore Now"** button.
+- **🔋 Battery Health & Smart Charging Enabler (Honor / MagicOS):** Unlocks hidden Battery Health and advanced charging protection settings on supported Honor devices in one tap.
+- **🌐 Bilingual UI (English & Arabic):** Auto-detects phone language with an instant **`EN / عربي`** switcher and full 6-step visual walkthroughs in both languages.
+- **🧾 Built-In Diagnostic Log:** Verifies real system state before and after every toggle so you always know everything turned off cleanly.
+
+---
+
+## 📱 One-Time Setup Guide (No PC Required — Android 11+)
+
+| 1. Open App & Tap Direct Activation | 2. Enable Developer Options (×7) |
+| :---: | :---: |
+| ![Step 1](docs/images/img_step_1_en.png) | ![Step 2](docs/images/img_step_2_en.png) |
+
+| 3. Turn On Wireless Debugging (Wi-Fi) | 4. Tap "Pair device with pairing code" |
+| :---: | :---: |
+| ![Step 3](docs/images/img_step_3_en.png) | ![Step 4](docs/images/img_step_4_en.png) |
+
+| 5. Pull Down Notification & Enter 6 Digits | 6. Return to App — Ready Forever ✓ |
+| :---: | :---: |
+| ![Step 5](docs/images/img_step_5_en.png) | ![Step 6](docs/images/img_step_6_en.png) |
+
+### Quick Steps:
+1. Download and install `TapPayGuard-v3.4.apk` and open it.
+2. Tap **"Direct Activation (Wireless Debugging)"** and allow Notifications.
+3. If Developer Options aren't enabled yet: go to **Settings → About phone → tap Build number 7 times**.
+4. Make sure you're connected to **Wi-Fi**, open **Developer options → Wireless debugging**, toggle it ON, then tap inside it and choose **"Pair device with pairing code"**.
+5. Stay on that screen, pull down the **Notification Shade** → tap **"Enter Code"** on Tap Pay Guard's notification → type the 6 digits and tap Send (or copy the 6 digits and switch back to the app).
+6. Within 2 seconds the app activates itself permanently! You can then turn off Wireless Debugging, add the **1×1 Home Widget**, and you're all set.
+
+### Optional PC ADB Fallback (Android 8–10 or if preferred):
+```bash
+adb shell pm grant com.ibrahim.tappayguard android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.ibrahim.tappayguard WRITE_SETTINGS allow
+```
+
+---
+
+## 🔐 Privacy & Security
+
+- **100% open-source** pure Java with zero third-party SDKs, zero ads, and zero analytics or remote servers.
+- The `INTERNET` permission is used **exclusively** for local loopback (`127.0.0.1`) during the one-time Wireless ADB self-pairing step — no data ever leaves your device.
+- Does **not** run as an Accessibility Service and never reads your screen or banking apps.
+
+---
+
+## 🛠️ Build from Source
+
+No Gradle required — builds directly using standard Android SDK build tools (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`):
+
+```powershell
+.\build.ps1
+```
+
+---
+
+<a id="العربية"></a>
+
 <div dir="rtl">
 
-# 🛡️ وضع الدفع السريع — Tap Pay Guard (v3.3)
+# 🛡️ وضع الدفع السريع — Tap Pay Guard (v3.4)
 
-تطبيق أندرويد خفيف جداً ومفتوح المصدر (**حوالي 800 KB فقط**، بدون إعلانات، بدون تتبع، وبدون الحاجة لكمبيوتر أو Shizuku) يحل مشكلة توقف تطبيقات الدفع البنكية زي **NBE Tap Pay (البنك الأهلي)** و**إنستاباي** لما يكون **وضع المطور** أو **خدمات إمكانية الوصول** شغالين.
+تطبيق أندرويد خفيف ومفتوح المصدر (**حوالي 1.5 MB فقط**، بدون إعلانات، بدون تتبع، وبدون الحاجة لكمبيوتر أو Shizuku) يحل مشكلة توقف تطبيقات الدفع البنكية زي **NBE Tap Pay (البنك الأهلي)** و**إنستاباي** لما يكون **وضع المطور** أو **خدمات إمكانية الوصول** شغالين.
 
 بضغطة واحدة التطبيق بيقفل الإعدادات دي مؤقتاً لحد ما تخلص دفع، وبضغطة تانية (أو أوتوماتيك بعد مؤقّت) بيرجّعلك كل حاجة **زي ما كانت بالظبط**!
+
+يدعم التطبيق **اللغتين العربية والإنجليزية** تلقائياً حسب لغة موبايلك، مع زرار تبديل فوري **`EN / عربي`** جوه الواجهة.
 
 ---
 
 ## 📥 التحميل المباشر (APK)
 
 1. ادخل على قسم **[Releases](https://github.com/ibrahimnasrmohamed/tappay-guard/releases/latest)** على اليمين (أو اضغط الرابط مباشرة).
-2. نزّل ملف **`TapPayGuard-v3.3.apk`** وثبّته على موبايلك (يدعم أندرويد 8+، والتفعيل اللاسلكي بدون كمبيوتر يدعم **أندرويد 11 فيما فوق**).
+2. نزّل ملف **`TapPayGuard-v3.4.apk`** وثبّته على موبايلك (يدعم أندرويد 8+، والتفعيل اللاسلكي بدون كمبيوتر يدعم **أندرويد 11 فيما فوق**).
 
 ---
 
@@ -26,6 +119,7 @@
 - **🏦 شريط التطبيقات البنكية السريعة:** اختار **Tap Pay** و**إنستاباي** وأي تطبيق بنكي تاني — تدوس على أي واحد منهم يقفل الكل ويفتحهولك مباشرة.
 - **🧩 3 طرق تشغيل سريعة:** ويدجت الشاشة الرئيسية (`1×1`) + أيقونة في شريط الإشعارات (`Quick Settings Tile`) + إشعار تذكير فيه زرار **«رجّع الإعدادات الآن»**.
 - **🔋 تفعيل صحة البطارية والشحن المتقدم (لأجهزة Honor / MagicOS):** يظهر قائمة صحة البطارية وخيارات حماية البطارية والشحن الذكي المخفية في بعض الأجهزة بضغطة واحدة.
+- **🌐 دعم كامل للعربية والإنجليزية:** يشتغل تلقائياً بلغة جهازك مع زرار تبديل فوري **`EN / عربي`** ودليل مصوّر باللغتين.
 - **🧾 سجل عمليات تشخيصي:** يعرضلك الحالة الفعلية قبل وبعد كل ضغطة عشان تبقى مطمّن إن كل حاجة اتقفلت صح.
 
 ---
@@ -45,11 +139,11 @@
 | ![الخطوة 5](docs/images/img_step_5.png) | ![الخطوة 6](docs/images/img_step_6.png) |
 
 ### ملخص سريع للخطوات:
-1. نزّل وثبّت `TapPayGuard-v3.3.apk` وافتحه.
-2. اضغط **«تفعيل مباشر بدون Shizuku (التصحيح اللاسلكي)»** ووافق على إذن الإشعارات.
+1. نزّل وثبّت `TapPayGuard-v3.4.apk` وافتحه.
+2. اضغط **«تفعيل مباشر (التصحيح اللاسلكي)»** ووافق على إذن الإشعارات.
 3. لو خيارات المطور مش ظاهرة عندك: ادخل **الإعدادات ← حول الهاتف ← اضغط 7 مرات على رقم الإصدار**.
 4. اتأكد إنك متصل بشبكة **Wi-Fi**، وادخل **خيارات المطور ← التصحيح اللاسلكي** وشغّله، وبعدين ادخل جواه واضغط **«إقران الجهاز برمز إقران»**.
-5. وإنت على نفس الشاشة (ما تقفلهاش)، اسحب **شريط الإشعارات** ← اضغط **«أدخل الكود»** في إشعار تطبيقنا ← اكتب الـ 6 أرقام واضغط إرسال.
+5. وإنت على نفس الشاشة (ما تقفلهاش)، اسحب **شريط الإشعارات** ← اضغط **«أدخل الكود»** في إشعار تطبيقنا ← اكتب الـ 6 أرقام واضغط إرسال (أو انسخ الكود وارجع للتطبيق).
 6. خلال ثانيتين هيتفعّل التطبيق للأبد! تقدر بعدها تقفل التصحيح اللاسلكي وتضيف **الويدجت (1×1)** للشاشة الرئيسية وتستمتع.
 
 ### التفعيل عبر الكمبيوتر (بديل لأندرويد 8–10 أو لو حابب):
@@ -65,15 +159,5 @@ adb shell appops set com.ibrahim.tappayguard WRITE_SETTINGS allow
 - الكود **مفتوح المصدر 100%** ومبني بـ Java خالص بدون أي مكتبات خارجية أو إعلانات أو سيرفرات.
 - صلاحية `INTERNET` مستخدمة **فقط** للاتصال المحلي (`127.0.0.1`) أثناء خطوة الإقران اللاسلكي مع جهازك نفسه، ولا يرسل التطبيق أي بيانات خارج الهاتف نهائياً.
 - التطبيق لا يعمل كخدمة إمكانية وصول (Accessibility) ولا يقرأ محتوى شاشتك أو تطبيقاتك البنكية.
-
----
-
-## 🛠️ البناء من الكود المصدري (Build from Source)
-
-المشروع لا يحتاج Gradle — يُبنى مباشرة بأدوات Android SDK (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`):
-
-```powershell
-.\build.ps1
-```
 
 </div>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tap Pay Guard</string>
+    <string name="widget_label">Pay Mode Toggle</string>
+    <string name="tile_label">Pay Mode</string>
+</resources>
