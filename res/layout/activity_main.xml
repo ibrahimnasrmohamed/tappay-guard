@@ -1,0 +1,690 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#070B14"
+    android:fitsSystemWindows="true"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/root_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="28dp">
+
+        <!-- Clean Header with zero RTL/LTR collision + Activation Badge -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp">
+
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:src="@drawable/ic_launcher"
+                android:contentDescription="@string/app_name" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="وضع الدفع السريع"
+                    android:textColor="#F8FAFC"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Tap Pay والتطبيقات البنكية • v3.3"
+                    android:textColor="#94A3B8"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_top_activate"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="86dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_pill_off"
+                android:fontFamily="sans-serif-medium"
+                android:text="مفعّل ✓"
+                android:textAllCaps="false"
+                android:textColor="#D1FAE5"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Roomy 3-button Top Bar: Battery Health | Guide | Log -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <Button
+                android:id="@+id/btn_top_battery"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1.25"
+                android:layout_marginEnd="8dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_chip_idle"
+                android:fontFamily="sans-serif-medium"
+                android:text="صحة البطارية"
+                android:textAllCaps="false"
+                android:textColor="#F1F5F9"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_top_guide"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_chip_idle"
+                android:fontFamily="sans-serif-medium"
+                android:text="التعليمات"
+                android:textAllCaps="false"
+                android:textColor="#F1F5F9"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_top_log"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="0.85"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_chip_idle"
+                android:fontFamily="sans-serif-medium"
+                android:text="السجل"
+                android:textAllCaps="false"
+                android:textColor="#F1F5F9"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Permission setup banner (auto-shown when missing, or toggled from header badge) -->
+        <LinearLayout
+            android:id="@+id/card_permission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_perm_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="تفعيل مباشر بدون Shizuku وبدون كمبيوتر"
+                android:textColor="#FBBF24"
+                android:textSize="15.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_perm_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="للمرة الأولى فقط (أندرويد 11+):\n1) دوس «تفعيل مباشر (التصحيح اللاسلكي)».\n2) افتح التصحيح اللاسلكي ← إقران بكود، واكتب الـ 6 أرقام في الإشعار.\n3) خلاص للأبد — مش هتحتاج Shizuku ولا كمبيوتر تاني."
+                android:textColor="#CBD5E1"
+                android:textSize="13sp"
+                android:lineSpacingExtra="4dp" />
+
+            <Button
+                android:id="@+id/btn_wireless_activate"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_btn_pay"
+                android:fontFamily="sans-serif-medium"
+                android:text="تفعيل مباشر بدون Shizuku (التصحيح اللاسلكي)"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_shizuku_grant"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_pill_on"
+                    android:text="عبر Shizuku"
+                    android:textAllCaps="false"
+                    android:textColor="#E0F2FE"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_manual_pair"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_chip_idle"
+                    android:text="إدخال يدوي"
+                    android:textAllCaps="false"
+                    android:textColor="#E2E8F0"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btn_toggle_adb_fallback"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_chip_idle"
+                    android:text="كمبيوتر ▾"
+                    android:textAllCaps="false"
+                    android:textColor="#CBD5E1"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layout_adb_fallback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_adb_cmd"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_stat_tile"
+                    android:fontFamily="monospace"
+                    android:padding="10dp"
+                    android:text="adb shell pm grant com.ibrahim.tappayguard android.permission.WRITE_SECURE_SETTINGS"
+                    android:textColor="#94A3B8"
+                    android:textDirection="ltr"
+                    android:textIsSelectable="true"
+                    android:textSize="10.5sp" />
+
+                <Button
+                    android:id="@+id/btn_copy_adb"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="8dp"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_pill_warn"
+                    android:text="نسخ أمر ADB"
+                    android:textAllCaps="false"
+                    android:textColor="#FEF3C7"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Main Status & Action Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_mode_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_on"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:text="الوضع العادي"
+                    android:textColor="#BFDBFE"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tv_nfc_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_off"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:text="NFC شغال ✓"
+                    android:textColor="#A7F3D0"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_mode_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="دوس على الزرار أو اختار أي تطبيق بنكي تحت لقفل الإعدادات مؤقتاً."
+                android:textColor="#CBD5E1"
+                android:textSize="13.5sp"
+                android:lineSpacingExtra="3dp" />
+
+            <TextView
+                android:id="@+id/tv_timer_live"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#34D399"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btn_main_toggle"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="14dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_btn_pay"
+                android:fontFamily="sans-serif-medium"
+                android:text="فعّل وضع الدفع (اقفل الكل)"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_enforce_lock"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="10dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_pill_warn"
+                android:text="فيه حاجة لسه شغالة — اقفلها الآن"
+                android:textAllCaps="false"
+                android:textColor="#FEF3C7"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Multi-Bank Quick Launcher Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="فتح سريع للتطبيقات البنكية"
+                    android:textColor="#F8FAFC"
+                    android:textSize="15.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_manage_banks"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_on"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:text="+ اختيار"
+                    android:textColor="#E0F2FE"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="دوس على أي تطبيق بنكي — هيقفل كل الإعدادات ويفتحهولك مباشرة:"
+                android:textColor="#94A3B8"
+                android:textSize="12.5sp" />
+
+            <LinearLayout
+                android:id="@+id/container_bank_apps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+
+            <CheckBox
+                android:id="@+id/cb_auto_launch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:buttonTint="#10B981"
+                android:text="افتح أول تطبيق تلقائياً لما أضغط من الويدجت"
+                android:textColor="#CBD5E1"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Auto-Restore Timer Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="مؤقّت الرجوع التلقائي"
+                android:textColor="#F8FAFC"
+                android:textSize="15.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="يرجّع وضع المطور وإمكانية الوصول تلقائياً لو نسيت:"
+                android:textColor="#94A3B8"
+                android:textSize="12.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_timer_0"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_chip_idle"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="إيقاف"
+                    android:textAllCaps="false"
+                    android:textColor="#E2E8F0"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_timer_3"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_chip_idle"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="3 دقايق"
+                    android:textAllCaps="false"
+                    android:textColor="#E2E8F0"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_timer_5"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_chip_selected"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="5 دقايق"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_timer_15"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_chip_idle"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="15 دقيقة"
+                    android:textAllCaps="false"
+                    android:textColor="#E2E8F0"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Live System Status & Options Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="إيه اللي يتقفل ويرجع؟"
+                android:textColor="#F8FAFC"
+                android:textSize="15.5sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <CheckBox
+                    android:id="@+id/cb_dev"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:buttonTint="#10B981"
+                    android:text="وضع المطور (Developer Options)"
+                    android:textColor="#E2E8F0"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_status_dev"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_on"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="شغال"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <CheckBox
+                    android:id="@+id/cb_adb"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:buttonTint="#10B981"
+                    android:text="تصحيح أخطاء USB"
+                    android:textColor="#E2E8F0"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_status_adb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_on"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="شغال"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <CheckBox
+                    android:id="@+id/cb_adb_wifi"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:buttonTint="#10B981"
+                    android:text="التصحيح اللاسلكي (Wireless ADB)"
+                    android:textColor="#E2E8F0"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_status_adb_wifi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_off"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="مقفول"
+                    android:textColor="#A7F3D0"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <CheckBox
+                    android:id="@+id/cb_acc"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:buttonTint="#10B981"
+                    android:text="كل خدمات إمكانية الوصول"
+                    android:textColor="#E2E8F0"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_status_acc"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_on"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="0"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_saved_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="#94A3B8"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Widget Pin Button -->
+        <Button
+            android:id="@+id/btn_pin_widget"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:stateListAnimator="@null"
+            android:background="@drawable/bg_pill_off"
+            android:fontFamily="sans-serif-medium"
+            android:text="إضافة زرار «وضع الدفع» للشاشة الرئيسية (1×1)"
+            android:textAllCaps="false"
+            android:textColor="#D1FAE5"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+</ScrollView>

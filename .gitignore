@@ -1,0 +1,15 @@
+# Signing key (NEVER commit your private keystore!)
+*.keystore
+*.jks
+
+# Build outputs
+build/
+*.apk
+*.idsig
+*.dex
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
