@@ -191,41 +191,11 @@ public class PayModeController {
     }
 
     public static int countServices(String raw) {
-        if (raw == null || raw.trim().isEmpty()) {
-            return 0;
-        }
-        int count = 0;
-        for (String part : raw.split(":")) {
-            if (!part.trim().isEmpty()) {
-                count++;
-            }
-        }
-        return count;
+        return RustBridge.countServices(raw);
     }
 
     public static String summarizeServices(String raw) {
-        if (raw == null || raw.trim().isEmpty()) {
-            return "لا يوجد";
-        }
-        List<String> names = new ArrayList<>();
-        for (String part : raw.split(":")) {
-            String t = part.trim();
-            if (t.isEmpty()) continue;
-            String low = t.toLowerCase(Locale.ROOT);
-            if (low.contains("catalinagroup")) {
-                names.add("Cube Helper");
-            } else if (low.contains("shizuku")) {
-                names.add("Shizuku-Next");
-            } else if (low.contains("talkback")) {
-                names.add("TalkBack");
-            } else {
-                int slash = t.indexOf('/');
-                String pkg = slash > 0 ? t.substring(0, slash) : t;
-                int dot = pkg.lastIndexOf('.');
-                names.add(dot >= 0 ? pkg.substring(dot + 1) : pkg);
-            }
-        }
-        return names.isEmpty() ? "لا يوجد" : String.join("، ", names);
+        return RustBridge.summarizeServices(raw, false);
     }
 
     public static int getGlobalInt(Context ctx, String key, int def) {
@@ -644,24 +614,7 @@ public class PayModeController {
     }
 
     private static String mergeServices(String current, String saved) {
-        List<String> list = new ArrayList<>();
-        if (current != null && !current.trim().isEmpty()) {
-            for (String p : current.split(":")) {
-                String t = p.trim();
-                if (!t.isEmpty() && !list.contains(t)) {
-                    list.add(t);
-                }
-            }
-        }
-        if (saved != null && !saved.trim().isEmpty()) {
-            for (String p : saved.split(":")) {
-                String t = p.trim();
-                if (!t.isEmpty() && !list.contains(t)) {
-                    list.add(t);
-                }
-            }
-        }
-        return String.join(":", list);
+        return RustBridge.mergeServices(current, saved);
     }
 
     public static void appendLog(Context ctx, String entry) {

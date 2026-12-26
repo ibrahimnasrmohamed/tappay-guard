@@ -6,9 +6,9 @@
 
 <a id="english"></a>
 
-# 🛡️ Tap Pay Guard — v3.4
+# 🛡️ Tap Pay Guard — v4.0 (🦀 Rust Edition)
 
-A lightweight, open-source Android utility (**~1.5 MB**, zero ads, zero tracking, **no PC and no Shizuku required**) that solves banking & NFC payment apps (such as **NBE Tap Pay**, **InstaPay**, and similar banking apps) refusing to run while **Developer Options**, **USB/Wireless Debugging**, or **Accessibility Services** are enabled.
+A lightweight, open-source Android utility (**~1.9 MB**, zero ads, zero tracking, **no PC and no Shizuku required**) now powered by a **native compiled Rust engine (`libtappay_rust.so` for `arm64-v8a` & `armeabi-v7a`)** that solves banking & NFC payment apps (such as **NBE Tap Pay**, **InstaPay**, and similar banking apps) refusing to run while **Developer Options**, **USB/Wireless Debugging**, or **Accessibility Services** are enabled.
 
 With **one tap**, Tap Pay Guard saves your exact configuration and temporarily turns those settings off so you can pay. With **a second tap** (or automatically via a background countdown timer), it restores every setting and Accessibility service **back to its exact previous state**.
 
@@ -19,12 +19,13 @@ Supports **English & Arabic** automatically (following your system language, plu
 ## 📥 Direct Download (APK)
 
 1. Open the **[Latest Release](https://github.com/ibrahimnasrmohamed/tappay-guard/releases/latest)** page.
-2. Download and install **`TapPayGuard-v3.4.apk`** (Android 8.0+ supported; one-time PC-free wireless self-activation supports **Android 11+**).
+2. Download and install **`TapPayGuard-v4.0-rust.apk`** (Android 8.0+ supported; 16 KB page-size aligned for Android 15/16; one-time PC-free wireless self-activation supports **Android 11+**).
 
 ---
 
 ## ✨ Key Features
 
+- **🦀 Powered by Native Rust (`libtappay_rust.so`):** The entire UI engine, BoringSSL-compatible **SPAKE25519 + SHA-512** wireless pairing crypto, Accessibility service normalizer, countdown engine, and Battery Health logic run in compiled native Rust (`arm64-v8a` & `armeabi-v7a`, 16 KB page-aligned) bridged to a thin Android system shell for Widgets, Quick Settings Tile, and `Settings.Secure`.
 - **🔒 1-Tap Pay Mode Toggle:** Snapshots your current state, then cleanly disables in order: Wireless Debugging → USB Debugging → Developer Options → all active Accessibility Services (e.g., Cube ACR Helper, etc.), with **readback verification and automatic retries** so nothing stays stuck enabled.
 - **↩️ 100% Exact Restore:** Restores Developer Options, debugging toggles, and your exact original Accessibility Services list with a clean service rebind (including MagicOS / Honor support).
 - **📡 Built-In PC-Free Activation (Android 11+, No Shizuku):** Includes a pure-Java Wireless ADB client (`SPAKE25519 + TLS 1.3`) right inside the app — pair once in 10 seconds with the 6-digit code, and you can turn off Wireless Debugging and Developer Options forever afterward.
@@ -77,11 +78,12 @@ adb shell appops set com.ibrahim.tappayguard WRITE_SETTINGS allow
 
 ---
 
-## 🛠️ Build from Source
+## 🛠️ Build from Source (Rust + Android NDK)
 
-No Gradle required — builds directly using standard Android SDK build tools (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`):
+No Gradle required — builds `rust/` (`cargo test` + `aarch64-linux-android` & `armv7-linux-androideabi` via official Android NDK) and packages the signed APK directly using Android SDK build tools (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`):
 
 ```powershell
+rustup target add aarch64-linux-android armv7-linux-androideabi
 .\build.ps1
 ```
 
@@ -91,9 +93,9 @@ No Gradle required — builds directly using standard Android SDK build tools (`
 
 <div dir="rtl">
 
-# 🛡️ وضع الدفع السريع — Tap Pay Guard (v3.4)
+# 🛡️ وضع الدفع السريع — Tap Pay Guard (v4.0 — 🦀 نسخة Rust)
 
-تطبيق أندرويد خفيف ومفتوح المصدر (**حوالي 1.5 MB فقط**، بدون إعلانات، بدون تتبع، وبدون الحاجة لكمبيوتر أو Shizuku) يحل مشكلة توقف تطبيقات الدفع البنكية زي **NBE Tap Pay (البنك الأهلي)** و**إنستاباي** لما يكون **وضع المطور** أو **خدمات إمكانية الوصول** شغالين.
+تطبيق أندرويد خفيف ومفتوح المصدر (**حوالي 1.9 MB فقط**، بدون إعلانات، بدون تتبع، وبدون الحاجة لكمبيوتر أو Shizuku) مبني دلوقتي بمحرك **Rust أصلي مترجم (`libtappay_rust.so` لمعالجات `arm64-v8a` و`armeabi-v7a`)** يحل مشكلة توقف تطبيقات الدفع البنكية زي **NBE Tap Pay (البنك الأهلي)** و**إنستاباي** لما يكون **وضع المطور** أو **خدمات إمكانية الوصول** شغالين.
 
 بضغطة واحدة التطبيق بيقفل الإعدادات دي مؤقتاً لحد ما تخلص دفع، وبضغطة تانية (أو أوتوماتيك بعد مؤقّت) بيرجّعلك كل حاجة **زي ما كانت بالظبط**!
 
@@ -104,12 +106,13 @@ No Gradle required — builds directly using standard Android SDK build tools (`
 ## 📥 التحميل المباشر (APK)
 
 1. ادخل على قسم **[Releases](https://github.com/ibrahimnasrmohamed/tappay-guard/releases/latest)** على اليمين (أو اضغط الرابط مباشرة).
-2. نزّل ملف **`TapPayGuard-v3.4.apk`** وثبّته على موبايلك (يدعم أندرويد 8+، والتفعيل اللاسلكي بدون كمبيوتر يدعم **أندرويد 11 فيما فوق**).
+2. نزّل ملف **`TapPayGuard-v4.0-rust.apk`** وثبّته على موبايلك (يدعم أندرويد 8+ ومتوافق مع Android 15/16 بحجم صفحة 16 KB، والتفعيل اللاسلكي بدون كمبيوتر يدعم **أندرويد 11 فيما فوق**).
 
 ---
 
 ## ✨ أهم المميزات
 
+- **🦀 يعمل بمحرك Rust أصلي (`libtappay_rust.so`):** الواجهة بالكامل + تشفير **SPAKE25519 وSHA-512** للتفعيل اللاسلكي + منطق دمج الخدمات والمؤقّت وصحة البطارية مكتوبة ومُترجمة بلغة **Rust** (`arm64-v8a` و`armeabi-v7a`) مع جسر أندرويد خفيف للويدجت وأيقونة الإشعارات وإعدادات النظام.
 - **🔒 قفل ورجوع بضغطة واحدة:** يحفظ حالة كل إعداد الأول، وبعدين يقفل بالترتيب: التصحيح اللاسلكي ← تصحيح USB ← وضع المطور ← كل خدمات إمكانية الوصول (زي Cube ACR Helper وغيره) مع **تحقق فعلي وإعادة محاولة** لضمان عدم تعليق أي خدمة.
 - **↩️ استرجاع دقيق 100%:** عند الرجوع يعيد تشغيل وضع المطور وخدمات إمكانية الوصول بنفس القائمة الأصلية وبإعادة ربط نظيفة (خاصة على أجهزة Honor MagicOS).
 - **📡 تفعيل مباشر بدون كمبيوتر وبدون Shizuku (أندرويد 11+):** مُفعِّل لاسلكي مدمج (`SPAKE25519 + TLS 1.3`) جوه التطبيق نفسه — بتفعّل الصلاحية مرة واحدة بالـ 6 أرقام في 10 ثواني، وبعدها تقدر تقفل التصحيح اللاسلكي ووضع المطور للأبد.

@@ -1,0 +1,16 @@
+[package]
+name = "tappay_rust"
+version = "4.0.0"
+edition = "2021"
+description = "Native Rust UI engine & SPAKE25519 core for Tap Pay Guard (Android)"
+
+[lib]
+name = "tappay_rust"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

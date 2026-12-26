@@ -4,6 +4,7 @@
 
 # Build outputs
 build/
+rust/target/
 *.apk
 *.idsig
 *.dex

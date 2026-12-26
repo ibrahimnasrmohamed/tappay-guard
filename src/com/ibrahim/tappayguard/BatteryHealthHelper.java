@@ -70,15 +70,27 @@ public class BatteryHealthHelper {
         int socCtrl = getIntSystem(ctx, "battery_soc_control_feature", 0);
         int safeRech = getIntSystem(ctx, "battery_safe_recharge_feature", 0);
 
+        boolean en = Lang.isEn(ctx);
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format(Locale.ROOT,
-                "الشحن الحالي: %s • الحرارة: %.1f°C • الفولت: %d mV\n",
-                level >= 0 ? (level + "%") : "—", tempC, voltageMv));
-        sb.append("صحة البطارية (StatusOfBatteryHealth): ")
-                .append(healthVal > 0 ? (healthVal + "% ✓") : "غير مفعّلة")
-                .append("\n");
-        sb.append("ميزة معلومات البطارية: ").append((featG == 1 || featS == 1) ? "مفعّلة ✓" : "مقفولة").append("\n");
-        sb.append("الشحن الذكي وحماية البطارية: ").append((socCtrl == 1 && safeRech == 1) ? "مفعّلة ✓" : "جزئي/مقفولة");
+        if (en) {
+            sb.append(String.format(Locale.ROOT,
+                    "Level: %s • Temp: %.1f°C • Voltage: %d mV\n",
+                    level >= 0 ? (level + "%") : "—", tempC, voltageMv));
+            sb.append("Battery Health (StatusOfBatteryHealth): ")
+                    .append(healthVal > 0 ? (healthVal + "% ✓") : "Not enabled")
+                    .append("\n");
+            sb.append("Battery Info Feature: ").append((featG == 1 || featS == 1) ? "Enabled ✓" : "Off").append("\n");
+            sb.append("Smart Charging & Protection: ").append((socCtrl == 1 && safeRech == 1) ? "Enabled ✓" : "Partial/Off");
+        } else {
+            sb.append(String.format(Locale.ROOT,
+                    "الشحن الحالي: %s • الحرارة: %.1f°C • الفولت: %d mV\n",
+                    level >= 0 ? (level + "%") : "—", tempC, voltageMv));
+            sb.append("صحة البطارية (StatusOfBatteryHealth): ")
+                    .append(healthVal > 0 ? (healthVal + "% ✓") : "غير مفعّلة")
+                    .append("\n");
+            sb.append("ميزة معلومات البطارية: ").append((featG == 1 || featS == 1) ? "مفعّلة ✓" : "مقفولة").append("\n");
+            sb.append("الشحن الذكي وحماية البطارية: ").append((socCtrl == 1 && safeRech == 1) ? "مفعّلة ✓" : "جزئي/مقفولة");
+        }
         return sb.toString();
     }
 
@@ -89,7 +101,7 @@ public class BatteryHealthHelper {
     public static ApplyResult enableBatteryHealth(Context ctx) {
         ContentResolver cr = ctx.getContentResolver();
         int existingHealth = getCurrentHealthValue(ctx);
-        int targetHealth = (existingHealth >= 1 && existingHealth <= 100) ? existingHealth : 100;
+        int targetHealth = RustBridge.computeBatteryTarget(existingHealth);
 
         int total = 13;
         int ok = 0;
