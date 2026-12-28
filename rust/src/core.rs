@@ -1,6 +1,6 @@
 //! Pure-Rust core domain logic for Tap Pay Guard v4.0.
 
-pub const ENGINE_VERSION: &str = "4.0";
+pub const ENGINE_VERSION: &str = "4.1";
 
 pub fn engine_banner() -> String {
     format!(

@@ -6,7 +6,7 @@
 
 <a id="english"></a>
 
-# 🛡️ Tap Pay Guard — v4.0 (🦀 Rust Edition)
+# 🛡️ Tap Pay Guard — v4.1 (🦀 Rust Edition)
 
 A lightweight, open-source Android utility (**~1.9 MB**, zero ads, zero tracking, **no PC and no Shizuku required**) now powered by a **native compiled Rust engine (`libtappay_rust.so` for `arm64-v8a` & `armeabi-v7a`)** that solves banking & NFC payment apps (such as **NBE Tap Pay**, **InstaPay**, and similar banking apps) refusing to run while **Developer Options**, **USB/Wireless Debugging**, or **Accessibility Services** are enabled.
 
@@ -19,7 +19,7 @@ Supports **English & Arabic** automatically (following your system language, plu
 ## 📥 Direct Download (APK)
 
 1. Open the **[Latest Release](https://github.com/ibrahimnasrmohamed/tappay-guard/releases/latest)** page.
-2. Download and install **`TapPayGuard-v4.0-rust.apk`** (Android 8.0+ supported; 16 KB page-size aligned for Android 15/16; one-time PC-free wireless self-activation supports **Android 11+**).
+2. Download and install **`TapPayGuard-v4.1-rust.apk`** (Android 8.0+ supported; 16 KB page-size aligned for Android 15/16; one-time PC-free wireless self-activation supports **Android 11+**).
 
 ---
 
@@ -34,6 +34,7 @@ Supports **English & Arabic** automatically (following your system language, plu
 - **📶 Live NFC Check:** Alerts you if NFC is turned off before you reach the payment terminal, with a 1-tap shortcut to NFC settings.
 - **🏦 Quick Banking App Bar:** Pin **Tap Pay**, **InstaPay**, or any banking apps — tapping any app activates Pay Mode and launches it immediately.
 - **🧩 3 Fast Triggers:** `1×1` Home Screen Widget + Quick Settings Tile + persistent reminder notification with a **"Restore Now"** button.
+- **🎙️ Built-In Cube ACR & Helper Hub:** Shows live installation status for **Cube ACR** and **Cube ACR Helper**, with direct 1-tap official download links (Google Play + direct Helper APK from `cubeacr.app`) and automatic clean pause/restore of Cube Helper during Pay Mode.
 - **🔋 Battery Health & Smart Charging Enabler (Honor / MagicOS):** Unlocks hidden Battery Health and advanced charging protection settings on supported Honor devices in one tap.
 - **🌐 Bilingual UI (English & Arabic):** Auto-detects phone language with an instant **`EN / عربي`** switcher and full 6-step visual walkthroughs in both languages.
 - **🧾 Built-In Diagnostic Log:** Verifies real system state before and after every toggle so you always know everything turned off cleanly.
@@ -93,7 +94,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi
 
 <div dir="rtl">
 
-# 🛡️ وضع الدفع السريع — Tap Pay Guard (v4.0 — 🦀 نسخة Rust)
+# 🛡️ وضع الدفع السريع — Tap Pay Guard (v4.1 — 🦀 نسخة Rust)
 
 تطبيق أندرويد خفيف ومفتوح المصدر (**حوالي 1.9 MB فقط**، بدون إعلانات، بدون تتبع، وبدون الحاجة لكمبيوتر أو Shizuku) مبني دلوقتي بمحرك **Rust أصلي مترجم (`libtappay_rust.so` لمعالجات `arm64-v8a` و`armeabi-v7a`)** يحل مشكلة توقف تطبيقات الدفع البنكية زي **NBE Tap Pay (البنك الأهلي)** و**إنستاباي** لما يكون **وضع المطور** أو **خدمات إمكانية الوصول** شغالين.
 
@@ -106,7 +107,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi
 ## 📥 التحميل المباشر (APK)
 
 1. ادخل على قسم **[Releases](https://github.com/ibrahimnasrmohamed/tappay-guard/releases/latest)** على اليمين (أو اضغط الرابط مباشرة).
-2. نزّل ملف **`TapPayGuard-v4.0-rust.apk`** وثبّته على موبايلك (يدعم أندرويد 8+ ومتوافق مع Android 15/16 بحجم صفحة 16 KB، والتفعيل اللاسلكي بدون كمبيوتر يدعم **أندرويد 11 فيما فوق**).
+2. نزّل ملف **`TapPayGuard-v4.1-rust.apk`** وثبّته على موبايلك (يدعم أندرويد 8+ ومتوافق مع Android 15/16 بحجم صفحة 16 KB، والتفعيل اللاسلكي بدون كمبيوتر يدعم **أندرويد 11 فيما فوق**).
 
 ---
 
@@ -121,6 +122,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi
 - **📶 فحص مباشر للـ NFC:** بينبّهك لو الـ NFC مقفول قبل ما تقف قدام ماكينة الدفع، وبتقدر تفتح إعداداته بضغطة.
 - **🏦 شريط التطبيقات البنكية السريعة:** اختار **Tap Pay** و**إنستاباي** وأي تطبيق بنكي تاني — تدوس على أي واحد منهم يقفل الكل ويفتحهولك مباشرة.
 - **🧩 3 طرق تشغيل سريعة:** ويدجت الشاشة الرئيسية (`1×1`) + أيقونة في شريط الإشعارات (`Quick Settings Tile`) + إشعار تذكير فيه زرار **«رجّع الإعدادات الآن»**.
+- **🎙️ قسم مدمج لـ Cube ACR وCube ACR Helper:** يعرض حالة تثبيت **Cube ACR** و**Cube ACR Helper** لحظياً مع روابط التحميل الرسمية المباشرة (Google Play + ملف Helper APK مباشر من `cubeacr.app`) وإدارة إيقاف وتشغيل خدمة Helper تلقائياً مع وضع الدفع.
 - **🔋 تفعيل صحة البطارية والشحن المتقدم (لأجهزة Honor / MagicOS):** يظهر قائمة صحة البطارية وخيارات حماية البطارية والشحن الذكي المخفية في بعض الأجهزة بضغطة واحدة.
 - **🌐 دعم كامل للعربية والإنجليزية:** يشتغل تلقائياً بلغة جهازك مع زرار تبديل فوري **`EN / عربي`** ودليل مصوّر باللغتين.
 - **🧾 سجل عمليات تشخيصي:** يعرضلك الحالة الفعلية قبل وبعد كل ضغطة عشان تبقى مطمّن إن كل حاجة اتقفلت صح.

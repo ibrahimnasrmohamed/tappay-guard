@@ -679,6 +679,31 @@ const HTML_TEMPLATE: &str = r##"<!DOCTYPE html>
     <div class="saved-hint" id="savedHint" style="display:none;"></div>
   </div>
 
+  <!-- Cube ACR & Helper Built-In Section -->
+  <div class="card" id="cardCubeAcr">
+    <div class="row-between">
+      <h2 class="sec-title" id="cubeTitle">🎙️ Cube ACR — تسجيل المكالمات</h2>
+      <span class="badge badge-blue" id="cubeStatusBadge">...</span>
+    </div>
+    <div class="sec-sub" id="cubeSub"></div>
+    <div class="check-row" style="padding:7px 0;">
+      <span style="font-size:13px; font-weight:700; color:#E2E8F0;" id="lblCubeMain">Cube ACR (التطبيق الأساسي)</span>
+      <span class="pill-state" id="stCubeMain"></span>
+    </div>
+    <div class="check-row" style="padding:7px 0;">
+      <span style="font-size:13px; font-weight:700; color:#E2E8F0;" id="lblCubeHelper">Cube ACR Helper (الأداة المساعدة)</span>
+      <span class="pill-state" id="stCubeHelper"></span>
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn btn-pay" style="padding:11px 10px; font-size:12.5px;" id="btnCubeMain" onclick="callHost('downloadCubeAcr')"></button>
+      <button class="btn btn-soft" style="padding:11px 10px; font-size:12.5px; border-color:rgba(16,185,129,0.40); color:#A7F3D0;" id="btnCubeHelper" onclick="callHost('downloadCubeHelper')"></button>
+    </div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-soft" style="padding:9px 8px; font-size:12px;" id="btnCubeAcc" onclick="callHost('openAccSettings')"></button>
+      <button class="btn btn-soft" style="padding:9px 8px; font-size:12px;" id="btnCubeOfficial" onclick="callHost('openCubeHelperPage')"></button>
+    </div>
+  </div>
+
   <button class="btn btn-soft" id="btnPinWidget" onclick="callHost('pinWidget')" style="margin-bottom:10px;"></button>
   <div class="footer-engine">🦀 Powered by __RUST_ENGINE_BANNER__</div>
 
@@ -738,7 +763,7 @@ function applyState(state) {
   document.documentElement.dir = en ? 'ltr' : 'rtl';
 
   document.getElementById('appTitle').textContent = en ? 'Tap Pay Guard' : 'وضع الدفع السريع';
-  document.getElementById('appSubtitle').textContent = en ? 'v4.0 • Rust Edition' : 'v4.0 • نسخة Rust';
+  document.getElementById('appSubtitle').textContent = en ? 'v4.1 • Rust Edition' : 'v4.1 • نسخة Rust';
   document.getElementById('btnLang').textContent = en ? 'عربي' : 'EN';
 
   const navAct = document.getElementById('navActivate');
@@ -894,6 +919,44 @@ function applyState(state) {
   document.getElementById('btnPinWidget').textContent = en
     ? '➕ Add 1×1 Pay Mode Widget to Home Screen'
     : '➕ إضافة زرار «وضع الدفع» للشاشة الرئيسية (1×1)';
+
+  // Cube ACR & Helper card
+  const cubeMainOk = !!state.cubeAcrInstalled;
+  const cubeHelperOk = !!state.cubeHelperInstalled;
+  document.getElementById('cubeTitle').textContent = en ? '🎙️ Cube ACR — Call Recorder' : '🎙️ Cube ACR — تسجيل المكالمات';
+  document.getElementById('cubeSub').textContent = en
+    ? 'Direct official downloads for Cube ACR & Helper. Tap Pay Guard pauses & cleanly restores Helper automatically in Pay Mode.'
+    : 'تحميل مباشر من الموقع الرسمي لـ Cube ACR والأداة المساعدة Helper — التطبيق بيقفل ويرجّع Helper تلقائياً مع وضع الدفع.';
+  const cBadge = document.getElementById('cubeStatusBadge');
+  if (cubeMainOk && cubeHelperOk) {
+    cBadge.className = 'badge badge-ok';
+    cBadge.textContent = en ? 'Ready ✓' : 'جاهز ✓';
+  } else {
+    cBadge.className = 'badge badge-warn';
+    cBadge.textContent = en ? 'Install' : 'تحميل';
+  }
+  document.getElementById('lblCubeMain').textContent = en ? 'Cube ACR (Main App)' : 'Cube ACR (التطبيق الأساسي)';
+  document.getElementById('lblCubeHelper').textContent = en ? 'Cube ACR Helper (Connector)' : 'Cube ACR Helper (الأداة المساعدة)';
+  setPill('stCubeMain', !cubeMainOk, en ? 'Missing' : 'غير مثبّت', en ? 'Installed ✓' : 'مثبّت ✓');
+  setPill('stCubeHelper', !cubeHelperOk, en ? 'Missing' : 'غير مثبّت', en ? 'Installed ✓' : 'مثبّت ✓');
+
+  const btnMain = document.getElementById('btnCubeMain');
+  if (cubeMainOk) {
+    btnMain.textContent = en ? '▶ Open Cube ACR' : '▶ فتح Cube ACR';
+    btnMain.onclick = () => callHost('openCubeAcr');
+  } else {
+    btnMain.textContent = en ? '⬇ Download Cube ACR' : '⬇ تحميل Cube ACR';
+    btnMain.onclick = () => callHost('downloadCubeAcr');
+  }
+  document.getElementById('btnCubeHelper').textContent = en
+    ? '⬇ Helper APK (Direct)'
+    : '⬇ تحميل Helper (APK مباشر)';
+  document.getElementById('btnCubeAcc').textContent = en
+    ? 'Accessibility Settings'
+    : 'إعدادات إمكانية الوصول';
+  document.getElementById('btnCubeOfficial').textContent = en
+    ? 'Official Guide'
+    : 'صفحة Helper الرسمية';
 }
 
 function setPill(id, isOn, onTxt, offTxt) {

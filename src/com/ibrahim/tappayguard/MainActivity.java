@@ -53,6 +53,14 @@ public class MainActivity extends Activity implements ShizukuBridge.Listener {
     private static final String ADB_COMMAND =
             "adb shell pm grant com.ibrahim.tappayguard android.permission.WRITE_SECURE_SETTINGS";
     private static final String SHIZUKU_DOWNLOAD_URL = "https://shizuku.rikka.app/download/";
+    private static final String CUBE_ACR_PLAY_URL =
+            "https://play.google.com/store/apps/details?id=com.catalinagroup.callrecorder";
+    private static final String CUBE_HELPER_APK_URL =
+            "https://cubeacr.app/distrib/CubeACR_Helper_1.0.42.apk";
+    private static final String CUBE_HELPER_PAGE_URL =
+            "https://cubeacr.app/helper.html";
+    private static final String PKG_CUBE_ACR = "com.catalinagroup.callrecorder";
+    private static final String PKG_CUBE_HELPER = "com.catalinagroup.callrecorder.helper";
     private static final int REQ_NOTIF = 101;
     private static final int REQ_SHIZUKU = 202;
     private static final int REQ_SHIZUKU_BH = 203;
@@ -361,6 +369,8 @@ public class MainActivity extends Activity implements ShizukuBridge.Listener {
                         + RustBridge.summarizeServices(rawAcc, en);
             }
             obj.put("savedHint", savedHint);
+            obj.put("cubeAcrInstalled", isPackageInstalled(PKG_CUBE_ACR));
+            obj.put("cubeHelperInstalled", isPackageInstalled(PKG_CUBE_HELPER));
 
             evalJs("applyState(" + obj.toString() + ")");
         } catch (Throwable ignored) {
@@ -468,6 +478,32 @@ public class MainActivity extends Activity implements ShizukuBridge.Listener {
 
             case "openBatterySettings":
                 BatteryHealthHelper.openBatterySettings(this);
+                break;
+
+            case "openCubeAcr":
+                if (!PayModeController.launchPackage(this, PKG_CUBE_ACR)) {
+                    openUrl(CUBE_ACR_PLAY_URL);
+                }
+                break;
+
+            case "downloadCubeAcr":
+                openUrl(CUBE_ACR_PLAY_URL);
+                break;
+
+            case "downloadCubeHelper":
+                openUrl(CUBE_HELPER_APK_URL);
+                break;
+
+            case "openCubeHelperPage":
+                openUrl(CUBE_HELPER_PAGE_URL);
+                break;
+
+            case "openAccSettings":
+                try {
+                    Intent acc = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                    acc.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(acc);
+                } catch (Throwable ignored) {}
                 break;
 
             case "requestLogModal":
@@ -817,6 +853,25 @@ public class MainActivity extends Activity implements ShizukuBridge.Listener {
                     != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
             }
+        }
+    }
+
+    private boolean isPackageInstalled(String pkg) {
+        try {
+            getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void openUrl(String url) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Throwable t) {
+            toast(url);
         }
     }
 
