@@ -48,6 +48,58 @@ public class BatteryHealthHelper {
         return (featG == 1 || featS == 1 || featSec == 1) && getCurrentHealthValue(ctx) > 0;
     }
 
+    public static int getDesignCapacityMah(Context ctx) {
+        try {
+            Class<?> ppClass = Class.forName("com.android.internal.os.PowerProfile");
+            Object pp = ppClass.getConstructor(Context.class).newInstance(ctx);
+            try {
+                Object val = ppClass.getMethod("getBatteryCapacity").invoke(pp);
+                if (val instanceof Number) {
+                    int mah = (int) Math.round(((Number) val).doubleValue());
+                    if (mah >= 1000) return mah;
+                }
+            } catch (Throwable ignored) {
+            }
+            Object val = ppClass.getMethod("getAveragePower", String.class).invoke(pp, "battery.capacity");
+            if (val instanceof Number) {
+                int mah = (int) Math.round(((Number) val).doubleValue());
+                if (mah >= 1000) return mah;
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0;
+    }
+
+    public static long getChargeCounterRaw(Context ctx) {
+        try {
+            BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
+            if (bm != null) {
+                long cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                if (cc > 0 && cc != Long.MIN_VALUE) return cc;
+                int cci = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                if (cci > 0 && cci != Integer.MIN_VALUE) return cci;
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0L;
+    }
+
+    public static int getBatteryLevelPct(Context ctx) {
+        try {
+            IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+            Intent st = ctx.registerReceiver(null, ifilter);
+            if (st != null) {
+                int rawLevel = st.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                int scale = st.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                if (rawLevel >= 0 && scale > 0) {
+                    return (rawLevel * 100) / scale;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return -1;
+    }
+
     public static String getLiveBatterySummary(Context ctx) {
         IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
         Intent st = ctx.registerReceiver(null, ifilter);
@@ -65,6 +117,14 @@ public class BatteryHealthHelper {
         }
 
         int healthVal = getCurrentHealthValue(ctx);
+        long ccRaw = getChargeCounterRaw(ctx);
+        int designMah = getDesignCapacityMah(ctx);
+        int estPct = RustBridge.estimateBatteryHealthPct(ccRaw, level, designMah, healthVal);
+        int estFullMah = 0;
+        if (ccRaw > 0 && level >= 15) {
+            double cMah = ccRaw > 100_000L ? (ccRaw / 1000.0) : (double) ccRaw;
+            estFullMah = (int) Math.round((cMah * 100.0) / level);
+        }
         int featG = getIntGlobal(ctx, "battery_information_feature", 0);
         int featS = getIntSystem(ctx, "battery_information_feature", 0);
         int socCtrl = getIntSystem(ctx, "battery_soc_control_feature", 0);
@@ -76,7 +136,12 @@ public class BatteryHealthHelper {
             sb.append(String.format(Locale.ROOT,
                     "Level: %s • Temp: %.1f°C • Voltage: %d mV\n",
                     level >= 0 ? (level + "%") : "—", tempC, voltageMv));
-            sb.append("Battery Health (StatusOfBatteryHealth): ")
+            if (estFullMah > 0 && designMah > 0) {
+                sb.append(String.format(Locale.ROOT,
+                        "Estimated Real Capacity: ~%d / %d mAh (≈ %d%%)\n",
+                        estFullMah, designMah, estPct));
+            }
+            sb.append("Saved Health Setting (StatusOfBatteryHealth): ")
                     .append(healthVal > 0 ? (healthVal + "% ✓") : "Not enabled")
                     .append("\n");
             sb.append("Battery Info Feature: ").append((featG == 1 || featS == 1) ? "Enabled ✓" : "Off").append("\n");
@@ -85,7 +150,12 @@ public class BatteryHealthHelper {
             sb.append(String.format(Locale.ROOT,
                     "الشحن الحالي: %s • الحرارة: %.1f°C • الفولت: %d mV\n",
                     level >= 0 ? (level + "%") : "—", tempC, voltageMv));
-            sb.append("صحة البطارية (StatusOfBatteryHealth): ")
+            if (estFullMah > 0 && designMah > 0) {
+                sb.append(String.format(Locale.ROOT,
+                        "السعة الفعلية المقدّرة: ~%d من %d mAh (≈ %d%%)\n",
+                        estFullMah, designMah, estPct));
+            }
+            sb.append("صحة البطارية المسجّلة (StatusOfBatteryHealth): ")
                     .append(healthVal > 0 ? (healthVal + "% ✓") : "غير مفعّلة")
                     .append("\n");
             sb.append("ميزة معلومات البطارية: ").append((featG == 1 || featS == 1) ? "مفعّلة ✓" : "مقفولة").append("\n");
@@ -96,12 +166,16 @@ public class BatteryHealthHelper {
 
     /**
      * Applies all Battery Health & Advanced Charging settings.
-     * Preserves an existing valid StatusOfBatteryHealth (1..100); writes 100 only if missing/invalid.
+     * Uses Rust hardware estimator (Charge Counter / level / PowerProfile design mAh)
+     * so each device gets its real estimated health percentage instead of a hardcoded 100%.
      */
     public static ApplyResult enableBatteryHealth(Context ctx) {
         ContentResolver cr = ctx.getContentResolver();
         int existingHealth = getCurrentHealthValue(ctx);
-        int targetHealth = RustBridge.computeBatteryTarget(existingHealth);
+        long ccRaw = getChargeCounterRaw(ctx);
+        int level = getBatteryLevelPct(ctx);
+        int designMah = getDesignCapacityMah(ctx);
+        int targetHealth = RustBridge.estimateBatteryHealthPct(ccRaw, level, designMah, existingHealth);
 
         int total = 13;
         int ok = 0;

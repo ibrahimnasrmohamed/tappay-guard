@@ -39,6 +39,8 @@ public final class RustBridge {
     private static native byte[] nativeSummarizeServices(byte[] rawUtf8, boolean isEn);
     private static native byte[] nativeFormatCountdown(long remainingMs, byte[] hhmmUtf8, boolean isEn);
     private static native int nativeComputeBatteryTarget(int existingHealth);
+    private static native int nativeEstimateBatteryHealthPct(
+            long chargeCounter, int levelPct, int designMah, int existingHealth);
     private static native boolean nativeSpakeSelfVerify();
     private static native long nativeSpakeCreate(boolean isAlice, byte[] myName, byte[] theirName);
     private static native byte[] nativeSpakeGenerateMsg(long sessionId, byte[] password, byte[] rand64);
@@ -89,6 +91,12 @@ public final class RustBridge {
     public static int computeBatteryTarget(int existingHealth) {
         if (!loaded) return (existingHealth >= 1 && existingHealth <= 100) ? existingHealth : 100;
         return nativeComputeBatteryTarget(existingHealth);
+    }
+
+    public static int estimateBatteryHealthPct(
+            long chargeCounter, int levelPct, int designMah, int existingHealth) {
+        if (!loaded) return computeBatteryTarget(existingHealth);
+        return nativeEstimateBatteryHealthPct(chargeCounter, levelPct, designMah, existingHealth);
     }
 
     public static boolean spakeSelfVerify() {

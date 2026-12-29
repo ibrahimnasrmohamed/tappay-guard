@@ -763,7 +763,7 @@ function applyState(state) {
   document.documentElement.dir = en ? 'ltr' : 'rtl';
 
   document.getElementById('appTitle').textContent = en ? 'Tap Pay Guard' : 'وضع الدفع السريع';
-  document.getElementById('appSubtitle').textContent = en ? 'v4.1 • Rust Edition' : 'v4.1 • نسخة Rust';
+  document.getElementById('appSubtitle').textContent = en ? 'v4.2 • Rust Edition' : 'v4.2 • نسخة Rust';
   document.getElementById('btnLang').textContent = en ? 'عربي' : 'EN';
 
   const navAct = document.getElementById('navActivate');

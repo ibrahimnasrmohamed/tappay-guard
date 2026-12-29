@@ -1,6 +1,6 @@
 //! Pure-Rust core domain logic for Tap Pay Guard v4.0.
 
-pub const ENGINE_VERSION: &str = "4.1";
+pub const ENGINE_VERSION: &str = "4.2";
 
 pub fn engine_banner() -> String {
     format!(
@@ -89,6 +89,29 @@ pub fn compute_battery_target(existing_health: i32) -> i32 {
     }
 }
 
+/// Estimates real battery health percentage from hardware Charge Counter + level + design mAh.
+/// Handles both micro-ampere-hour (µAh, e.g. 5352000) and milli-ampere-hour (mAh, e.g. 5352) OEM units.
+pub fn estimate_battery_health_pct(
+    charge_counter: i64,
+    level_pct: i32,
+    design_mah: i32,
+    existing_health: i32,
+) -> i32 {
+    if charge_counter > 0 && (15..=100).contains(&level_pct) && design_mah >= 1000 {
+        let charge_mah = if charge_counter > 100_000 {
+            (charge_counter as f64) / 1000.0
+        } else {
+            charge_counter as f64
+        };
+        let full_est = (charge_mah * 100.0) / (level_pct as f64);
+        let pct = ((full_est * 100.0) / (design_mah as f64)).round() as i32;
+        if (50..=105).contains(&pct) {
+            return pct.clamp(50, 100);
+        }
+    }
+    compute_battery_target(existing_health)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -121,5 +144,18 @@ mod tests {
         assert_eq!(compute_battery_target(94), 94);
         assert_eq!(compute_battery_target(-1), 100);
         assert_eq!(compute_battery_target(0), 100);
+    }
+
+    #[test]
+    fn battery_health_estimator_handles_uah_and_mah() {
+        // Honor 600: 5352 mAh at 79% out of 6985 mAh => 96.99% => 97%
+        assert_eq!(estimate_battery_health_pct(5352, 79, 6985, -2), 97);
+        // Standard Android µAh: 5,352,000 µAh at 79% out of 6985 mAh => 97%
+        assert_eq!(estimate_battery_health_pct(5_352_000, 79, 6985, -2), 97);
+        // Degraded battery: 3400 mAh at 80% out of 5000 mAh => 85%
+        assert_eq!(estimate_battery_health_pct(3_400_000, 80, 5000, -2), 85);
+        // Missing sensor falls back cleanly
+        assert_eq!(estimate_battery_health_pct(0, 80, 5000, 92), 92);
+        assert_eq!(estimate_battery_health_pct(0, 80, 0, -2), 100);
     }
 }

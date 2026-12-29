@@ -112,6 +112,18 @@ pub unsafe extern "system" fn Java_com_ibrahim_tappayguard_RustBridge_nativeComp
 }
 
 #[no_mangle]
+pub unsafe extern "system" fn Java_com_ibrahim_tappayguard_RustBridge_nativeEstimateBatteryHealthPct(
+    _env: JNIEnv,
+    _cls: jclass,
+    charge_counter: jlong,
+    level_pct: jint,
+    design_mah: jint,
+    existing_health: jint,
+) -> jint {
+    core::estimate_battery_health_pct(charge_counter, level_pct, design_mah, existing_health)
+}
+
+#[no_mangle]
 pub unsafe extern "system" fn Java_com_ibrahim_tappayguard_RustBridge_nativeSpakeSelfVerify(
     _env: JNIEnv,
     _cls: jclass,
